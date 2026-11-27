@@ -6,12 +6,13 @@
   <title>ScoutScore — Scouting de futebol · Football scouting</title>
   <meta name="description" content="ScoutScore: avalia jogadores de futebol em direto com nota 0–10, mapas de calor e relatórios. Rate football players live with a 0–10 rating, heatmaps and reports.">
   <meta property="og:title" content="ScoutScore — Scouting de futebol">
-  <meta property="og:description" content="Avalia jogadores em direto, ação a ação, com uma nota de 0 a 10 transparente.">
-  <meta property="og:image" content="https://flameira.github.io/scoutscore-site/logo.png">
+  <meta property="og:description" content="Avalia um jogador em direto, ação a ação, com uma nota de 0 a 10 que se explica.">
+  <meta property="og:image" content="https://flameira.github.io/scoutscore-site/shots/direto.jpg">
   <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
-    // Idioma: ?lang=en|pt > escolha guardada > idioma do browser
     (function () {
       var l = null;
       try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ss_lang'); } catch (e) {}
@@ -21,447 +22,541 @@
     })();
   </script>
   <style>
-    main { max-width: 1040px; }
+    :root {
+      --paper: #f3f1ea;
+      --paper-2: #e9e6dc;
+      --ink: #10192b;
+      --ink-2: #4a5263;
+      --rule: #cfcabb;
+      --pitch: #1f6b3a;
+      --lime: #8cc63f;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+      --cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #11161f; --paper-2: #18202c; --ink: #ece8dc; --ink-2: #a3a9b5; --rule: #2c3543; --pitch: #6fbf73; --lime: #9fd65a;
+      }
+    }
+    :root[data-theme="dark"] { --paper: #11161f; --paper-2: #18202c; --ink: #ece8dc; --ink-2: #a3a9b5; --rule: #2c3543; --pitch: #6fbf73; --lime: #9fd65a; }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 Barlow, system-ui, sans-serif; }
     html[data-lang="pt"] [lang="en"], html[data-lang="en"] [lang="pt"] { display: none !important; }
-    .top nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .top nav .links a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 6px; }
-    .top nav .links a:hover { color: var(--accent); }
-    .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-    .lang-switch button { background: none; border: 0; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text); }
-    .lang-switch button.on { background: var(--accent); color: #fff; }
-    @media (max-width: 760px) { .top nav .links { display: none; } }
+    a { color: inherit; text-decoration-color: var(--lime); text-underline-offset: 3px; }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    h1, h2, h3 { font-family: var(--cond); font-weight: 700; line-height: 1.02; letter-spacing: -.01em; margin: 0; }
+    h2 { font-size: clamp(34px, 5vw, 52px); text-transform: uppercase; }
+    h3 { font-size: 26px; text-transform: uppercase; }
+    p { margin: 0 0 1em; }
+    .muted { color: var(--ink-2); }
+    .num { font-variant-numeric: tabular-nums; }
 
-    .hero h1 { font-size: clamp(30px, 6vw, 46px); margin-top: 14px; }
-    .hero .tag { font-size: 19px; color: var(--text); font-weight: 600; }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
-    .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+    .top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 2px solid var(--ink); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 16px; }
+    .mark { font-family: var(--cond); font-weight: 700; font-size: 24px; letter-spacing: .06em; text-decoration: none; }
+    .mark span { color: var(--pitch); }
+    .top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; font-weight: 500; }
+    .top nav .links { display: flex; gap: 22px; }
+    .top nav a { text-decoration: none; }
+    .top nav a:hover { text-decoration: underline; }
+    .lang button { background: none; border: 0; font: 600 14px var(--cond); letter-spacing: .08em; color: var(--ink-2); cursor: pointer; padding: 4px 2px; }
+    .lang button.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+    @media (max-width: 820px) { .top nav .links { display: none; } }
 
-    .lead { text-align: center; color: var(--muted); max-width: 680px; margin: 0 auto 18px; }
-    .steps { counter-reset: s; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .step { background: var(--card); border-radius: 14px; padding: 16px 16px 16px 58px; position: relative; }
-    .step::before { counter-increment: s; content: counter(s); position: absolute; left: 16px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; }
-    .step h3 { margin: 0 0 4px; font-size: 16px; }
-    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; padding: 56px 0 40px; }
+    .hero h1 { font-size: clamp(52px, 8.4vw, 104px); text-transform: uppercase; }
+    .hero h1 em { font-style: normal; color: var(--pitch); }
+    .hero .sub { font-size: 20px; max-width: 34em; margin-top: 22px; }
+    .phone { border: 10px solid #0c111a; border-radius: 34px; overflow: hidden; background: #0c111a; box-shadow: 14px 14px 0 var(--paper-2); }
+    .hero .phone { max-width: 330px; justify-self: center; transform: rotate(1.5deg); }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; } .hero .phone { max-width: 260px; } }
 
-    .formula { background: #0B1E2D; color: #e8eef2; border-radius: 14px; padding: 18px; font: 15px/1.7 ui-monospace, Consolas, monospace; overflow-x: auto; text-align: center; }
-    .formula b { color: #9be15d; font-weight: 600; }
-    .rules { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 16px; }
-    .rule { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-    .rule h3 { margin: 0 0 4px; font-size: 15px; }
-    .rule p { margin: 0; font-size: 14px; color: var(--muted); }
-    .rule .n { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
+    .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .stores a { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 14px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 17px; line-height: 1.15; }
+    .stores a:hover { background: var(--pitch); color: #fff; }
+    .stores svg { width: 24px; height: 24px; flex: none; }
+    .stores small { display: block; font-weight: 400; font-size: 11px; opacity: .75; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 13px; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
-    .tbl table tr:last-child td { border-bottom: 0; }
+    .board { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+    .board div { padding: 16px 14px; border-right: 1px solid var(--rule); }
+    .board div:last-child { border-right: 0; }
+    .board b { display: block; font: 700 42px/1 var(--cond); }
+    .board span { font-size: 14px; color: var(--ink-2); }
+    @media (max-width: 720px) { .board { grid-template-columns: repeat(2, 1fr); } .board div { border-bottom: 1px solid var(--rule); } }
 
-    .scale { display: flex; border-radius: 10px; overflow: hidden; font-size: 13px; font-weight: 600; margin-top: 12px; }
-    .scale div { flex: 1; padding: 8px 6px; text-align: center; color: #fff; }
+    section { padding: 80px 0 0; scroll-margin-top: 60px; }
+    .kicker { font: 600 14px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--pitch); margin-bottom: 10px; display: block; }
+    .intro { max-width: 40em; font-size: 19px; margin-top: 16px; }
 
-    .examples { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-    .ex { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: var(--bg); }
-    .ex header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-    .ex h3 { margin: 0; font-size: 16px; }
-    .ex .ctx { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
-    .badge { min-width: 52px; text-align: center; border-radius: 10px; padding: 6px 8px; color: #fff; font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
-    .ex ul { margin: 0 0 10px; padding-left: 18px; font-size: 14px; }
-    .ex table { font-size: 13px; }
-    .ex td { padding: 5px 4px; }
-    .ex tr.total td { font-weight: 700; border-top: 2px solid var(--line); }
-    .ex .why { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+    .who { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 32px; border-top: 1px solid var(--ink); }
+    .who div { padding: 18px 20px 4px 0; }
+    .who h3 { font-size: 22px; margin-bottom: 6px; }
+    .who p { font-size: 15px; color: var(--ink-2); }
+    @media (max-width: 820px) { .who { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .who { grid-template-columns: 1fr; } }
 
-    .calc { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-    @media (max-width: 820px) { .calc { grid-template-columns: 1fr; } }
-    .panel { border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-    .panel h3 { margin: 0 0 10px; font-size: 16px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .row label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; flex: 1 1 120px; }
-    select, input[type=number] { font: inherit; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); width: 100%; }
-    .acts { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); max-height: 430px; overflow-y: auto; padding-right: 4px; }
-    .act { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 10px; padding: 4px 6px; font-size: 13px; }
-    .act .nm { flex: 1; line-height: 1.2; }
-    .act .pt { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
-    .act .pt.neg { color: #d9534f; }
-    .act button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 700; }
-    .act .cnt { min-width: 18px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .act.has { outline: 2px solid var(--accent); }
-    .cat { grid-column: 1 / -1; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 6px; }
-    .result-big { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
-    .result-big .badge { font-size: 34px; padding: 10px 14px; min-width: 90px; }
-    .verdict { font-weight: 700; font-size: 18px; }
-    .btn { font: inherit; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
-    .btn:hover { border-color: var(--accent); }
-    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .presets .btn { font-size: 13px; padding: 5px 10px; }
+    .feat { display: grid; grid-template-columns: 80px 1fr 1.1fr; gap: 32px; padding: 44px 0; border-top: 1px solid var(--rule); align-items: start; }
+    .feat.first { border-top: 2px solid var(--ink); margin-top: 32px; }
+    .feat .n { font: 700 54px/1 var(--cond); color: var(--rule); }
+    .feat h3 { margin-bottom: 12px; }
+    .feat ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+    .feat li { padding: 6px 0; border-top: 1px dotted var(--rule); }
+    .shots { display: flex; gap: 14px; }
+    .shots figure { margin: 0; flex: 1; min-width: 0; }
+    .shots img { border-radius: 14px; border: 1px solid var(--rule); }
+    .shots figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+    @media (max-width: 900px) { .feat { grid-template-columns: 1fr; gap: 16px; } .feat .n { font-size: 36px; } }
+    @media (max-width: 560px) { .shots { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .shots figure { flex: 0 0 62%; scroll-snap-align: start; } }
 
-    .plans { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .plan { border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; }
-    .plan.hl { border: 2px solid var(--accent); box-shadow: 0 8px 24px rgba(22, 121, 74, .15); }
-    .plan h3 { margin: 0; font-size: 20px; }
-    .plan .price { font-size: 30px; font-weight: 800; margin: 8px 0 2px; }
-    .plan .price small { font-size: 14px; font-weight: 500; color: var(--muted); }
-    .plan .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
-    .plan ul { list-style: none; padding: 0; margin: 0; font-size: 14px; }
-    .plan li { padding: 5px 0 5px 24px; position: relative; border-bottom: 1px dashed var(--line); }
-    .plan li::before { content: "✓"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
-    .plan li.no { color: var(--muted); }
-    .plan li.no::before { content: "–"; color: var(--muted); }
-    .ribbon { align-self: flex-start; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
-    .yes { color: var(--accent); font-weight: 700; }
-    .no-c { color: var(--muted); }
+    .formula { margin: 32px 0; padding: 22px 24px; background: var(--ink); color: var(--paper); font: 16px/1.8 var(--mono); overflow-x: auto; }
+    .formula b { color: var(--lime); font-weight: 600; }
+    .formula small { display: block; opacity: .6; font-size: 13px; }
+    dl.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin: 0; }
+    dl.rules div { border-top: 1px solid var(--rule); padding: 16px 0; }
+    dl.rules dt { font: 700 21px var(--cond); text-transform: uppercase; margin-bottom: 4px; }
+    dl.rules dd { margin: 0; color: var(--ink-2); font-size: 15px; }
+    dl.rules dd b { color: var(--ink); font-weight: 600; }
+    @media (max-width: 760px) { dl.rules { grid-template-columns: 1fr; } }
 
-    .aud { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    .aud .card h3 { font-size: 17px; }
+    .scale { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 32px; font: 600 14px var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+    .scale div { padding: 10px 8px; color: #fff; }
+    .scale div span { display: block; font: 700 22px var(--cond); }
+    @media (max-width: 620px) { .scale { grid-template-columns: repeat(4, 1fr); } }
 
-    details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
-    details summary { cursor: pointer; font-weight: 600; }
-    details p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font: 600 13px var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    td.r, th.r { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tblwrap { overflow-x: auto; }
+    .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 48px; }
+    @media (max-width: 860px) { .twocol { grid-template-columns: 1fr; } }
 
-    .note { font-size: 13px; color: var(--muted); }
-    section { border-top: 0; }
-    section > h2.section-title { margin-top: 56px; }
+    .exs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; margin-top: 32px; }
+    .ex { border-top: 2px solid var(--ink); padding: 18px 0 32px; }
+    .ex header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 10px; }
+    .ex h3 { font-size: 24px; }
+    .ex .ctx { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
+    .score { font: 700 34px/1 var(--cond); color: #fff; padding: 6px 10px 4px; min-width: 68px; text-align: center; font-variant-numeric: tabular-nums; }
+    .ex .acts { font-size: 14px; margin: 0 0 10px; color: var(--ink-2); }
+    .ex table { font-size: 14px; }
+    .ex td { padding: 5px 0; }
+    .ex tr.tot td { font-weight: 600; border-top: 2px solid var(--ink); border-bottom: 0; }
+    .why { font-size: 14px; margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--lime); }
+    @media (max-width: 820px) { .exs { grid-template-columns: 1fr; } }
+
+    .calc { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; margin-top: 32px; align-items: start; }
+    @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
+    .ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .ctl label { font: 600 13px var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+    select, input[type=number] { font: 16px Barlow, sans-serif; padding: 8px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); width: 100%; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; font-size: 14px; align-items: center; }
+    .presets button, .linkbtn { font: 500 14px Barlow, sans-serif; background: none; border: 1px solid var(--ink); color: var(--ink); padding: 4px 10px; cursor: pointer; }
+    .presets button:hover, .linkbtn:hover { background: var(--ink); color: var(--paper); }
+    .actlist { columns: 2 240px; column-gap: 24px; font-size: 14px; }
+    .cat { font: 600 13px var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--pitch); padding: 12px 0 4px; break-after: avoid; }
+    .act { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dotted var(--rule); break-inside: avoid; }
+    .act .nm { flex: 1; line-height: 1.25; }
+    .act .p { color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .act .proj { color: var(--pitch); }
+    .act button { width: 26px; height: 26px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; font-weight: 600; line-height: 1; padding: 0; }
+    .act .c { min-width: 20px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .act.on .nm { font-weight: 600; }
+    .out { position: sticky; top: 80px; border: 2px solid var(--ink); padding: 20px; background: var(--paper); }
+    .out .big { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
+    .out .score { font-size: 56px; min-width: 110px; padding: 10px 12px 6px; }
+    .out .verdict { font: 700 26px var(--cond); text-transform: uppercase; }
+    @media (max-width: 860px) { .out { position: static; } }
+
+    .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 32px; align-items: start; }
+    @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
+    .cmp td:nth-child(2), .cmp td:nth-child(3), .cmp th:nth-child(2), .cmp th:nth-child(3) { text-align: center; width: 84px; font-size: 14px; }
+    .cmp .y { color: var(--pitch); font-weight: 700; }
+    .cmp .x { color: var(--ink-2); }
+    .prices { border-top: 2px solid var(--ink); }
+    .price { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+    .price b { font: 700 26px var(--cond); text-transform: uppercase; }
+    .price .amt { font: 700 34px/1 var(--cond); grid-row: span 2; align-self: center; font-variant-numeric: tabular-nums; }
+    .price .tag { font: 600 12px var(--cond); letter-spacing: .1em; background: var(--lime); color: #10192b; padding: 1px 6px; vertical-align: 4px; margin-left: 6px; }
+    .price .d { font-size: 14px; color: var(--ink-2); }
+    .price.club .amt { font-size: 20px; color: var(--ink-2); }
+
+    details { border-top: 1px solid var(--rule); padding: 14px 0; }
+    details:last-of-type { border-bottom: 1px solid var(--rule); }
+    summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font: 600 22px var(--cond); color: var(--pitch); }
+    details[open] summary::after { content: "–"; }
+    details p { margin: 8px 0 0; color: var(--ink-2); max-width: 46em; }
+
+    .end { margin-top: 96px; background: #10192b; color: #f3f1ea; padding: 56px 0; }
+    .end .stores a { background: #f3f1ea; color: #10192b; }
+    .end .stores a:hover { background: #8cc63f; }
+    .end .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.2); font-size: 14px; opacity: .8; }
   </style>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./"><img src="logo.png" alt="" width="34" height="38"><span>SCOUT<b>SCORE</b></span></a>
-    <nav>
-      <span class="links">
-        <a href="#como"><span lang="pt">Como funciona</span><span lang="en">How it works</span></a>
-        <a href="#nota"><span lang="pt">A nota</span><span lang="en">The rating</span></a>
-        <a href="#exemplos"><span lang="pt">Exemplos</span><span lang="en">Examples</span></a>
-        <a href="#planos"><span lang="pt">Planos</span><span lang="en">Plans</span></a>
-        <a href="#faq">FAQ</a>
-      </span>
-      <span class="lang-switch" role="group" aria-label="Idioma / Language">
-        <button type="button" data-set-lang="pt">PT</button><button type="button" data-set-lang="en">EN</button>
-      </span>
-    </nav>
+    <div class="wrap">
+      <a class="mark" href="./">SCOUT<span>SCORE</span></a>
+      <nav>
+        <span class="links">
+          <a href="#app"><span lang="pt">A app</span><span lang="en">The app</span></a>
+          <a href="#nota"><span lang="pt">A nota</span><span lang="en">The rating</span></a>
+          <a href="#exemplos"><span lang="pt">Exemplos</span><span lang="en">Examples</span></a>
+          <a href="#planos"><span lang="pt">Planos</span><span lang="en">Plans</span></a>
+          <a href="#faq">FAQ</a>
+        </span>
+        <span class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt">PT</button> / <button type="button" data-set-lang="en">EN</button></span>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <!-- ================= HERO ================= -->
-    <div class="hero">
-      <img src="logo.png" alt="ScoutScore">
-      <h1>ScoutScore</h1>
-      <p class="tag" lang="pt">A ferramenta de bolso do olheiro de futebol.</p>
-      <p class="tag" lang="en">The football scout's pocket tool.</p>
-      <p lang="pt">Avalia um jogador em direto, ação a ação, com uma nota de 0 a 10 transparente — sabes sempre porque é que a nota é 7.3 e não 6.8. Mapas de calor, relatórios, cartão do jogador e Player Intelligence. Sem conta, sem anúncios e a funcionar offline.</p>
-      <p lang="en">Rate a player live, action by action, with a transparent 0–10 rating — you always know why it's a 7.3 and not a 6.8. Heatmaps, reports, player cards and Player Intelligence. No account, no ads, works offline.</p>
-      <div class="stores">
-        <a href="https://play.google.com/apps/internaltest/4701028716561689987"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC107" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#00C3FF" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#00E676" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#FF3D57" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg><span><small><span lang="pt">Disponível no</span><span lang="en">Get it on</span></small>Google Play</span></a>
-        <a href="https://apps.apple.com/app/id6820147399"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small><span lang="pt">Descarregar na</span><span lang="en">Download on the</span></small>App Store</span></a>
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <h1 lang="pt">Avaliar um jogador, <em>ação a ação.</em></h1>
+          <h1 lang="en">Rate a player, <em>action by action.</em></h1>
+          <p class="sub" lang="pt">O ScoutScore é um caderno de scouting no telemóvel. Tocas em cada passe, duelo ou remate durante o jogo e a nota de 0 a 10 vai mudando. No fim, a app mostra de onde veio cada décima.</p>
+          <p class="sub" lang="en">ScoutScore is a scouting notebook on your phone. Tap each pass, duel or shot during the match and the 0–10 rating moves with it. At the end, the app shows where every tenth came from.</p>
+          <div class="stores">
+            <a href="https://play.google.com/apps/internaltest/4701028716561689987"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC107" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#00C3FF" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#00E676" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#FF3D57" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg><span><small><span lang="pt">Disponível no</span><span lang="en">Get it on</span></small>Google Play</span></a>
+            <a href="https://apps.apple.com/app/id6820147399"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.960-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.52-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.780.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small><span lang="pt">Descarregar na</span><span lang="en">Download on the</span></small>App Store</span></a>
+          </div>
+        </div>
+        <div class="phone"><img src="shots/direto.jpg" alt="" width="540" height="1040"></div>
       </div>
-      <div class="pills">
-        <span class="pill">Android · iPhone · iPad</span>
-        <span class="pill">PT · EN · ES · FR · IT</span>
-        <span class="pill" lang="pt">Tema claro e escuro</span><span class="pill" lang="en">Light &amp; dark theme</span>
-        <span class="pill" lang="pt">Offline · sem conta · sem anúncios</span><span class="pill" lang="en">Offline · no account · no ads</span>
+
+      <div class="board">
+        <div><b class="num">6.5</b><span lang="pt">nota com que todos começam</span><span lang="en">rating everyone starts on</span></div>
+        <div><b class="num">40+</b><span lang="pt">ações para registar</span><span lang="en">actions to log</span></div>
+        <div><b class="num">6</b><span lang="pt">escalões, de Sub-11 a Sénior</span><span lang="en">age groups, U11 to Senior</span></div>
+        <div><b class="num">5</b><span lang="pt">idiomas</span><span lang="en">languages</span></div>
+        <div><b class="num">0</b><span lang="pt">contas, anúncios ou rede precisos</span><span lang="en">accounts, ads or signal needed</span></div>
       </div>
+
+      <section id="para-quem">
+        <span class="kicker"><span lang="pt">Para quem</span><span lang="en">Who it's for</span></span>
+        <h2 lang="pt">Quem vê jogos com atenção</h2><h2 lang="en">People who watch matches closely</h2>
+        <div class="who">
+          <div><h3 lang="pt">Olheiros</h3><h3 lang="en">Scouts</h3>
+            <p lang="pt">O mesmo critério jogo após jogo, e números para levar à reunião em vez de impressões soltas.</p>
+            <p lang="en">The same criteria match after match, and numbers to bring to the meeting instead of loose impressions.</p></div>
+          <div><h3 lang="pt">Treinadores de formação</h3><h3 lang="en">Youth coaches</h3>
+            <p lang="pt">Acompanhar a evolução do plantel com a duração certa de cada escalão.</p>
+            <p lang="en">Follow the squad's progress with the right match length for each age group.</p></div>
+          <div><h3 lang="pt">Analistas e clubes</h3><h3 lang="en">Analysts &amp; clubs</h3>
+            <p lang="pt">Perfil por área, estatísticas por 90 minutos, comparações e exportação CSV.</p>
+            <p lang="en">Profile by area, per-90 stats, comparisons and CSV export.</p></div>
+          <div><h3 lang="pt">Pais e jogadores</h3><h3 lang="en">Parents &amp; players</h3>
+            <p lang="pt">Guardar os jogos, partilhar o cartão e abrir, sem pagar, a ficha que um olheiro enviou.</p>
+            <p lang="en">Keep the matches, share the card and open, for free, the file a scout sent.</p></div>
+        </div>
+      </section>
+
+      <section id="app">
+        <span class="kicker"><span lang="pt">A app, ecrã a ecrã</span><span lang="en">The app, screen by screen</span></span>
+        <h2 lang="pt">Do apito inicial ao relatório</h2><h2 lang="en">From kick-off to report</h2>
+        <p class="intro muted" lang="pt">Todos os ecrãs abaixo são da versão atual da app, com jogadores de demonstração.</p>
+        <p class="intro muted" lang="en">Every screen below is from the current app version, with demo players. Shown in Portuguese; the app is fully available in English.</p>
+
+        <div class="feat first">
+          <div class="n">01</div>
+          <div>
+            <h3 lang="pt">Preparar o jogo</h3><h3 lang="en">Set up the match</h3>
+            <p lang="pt">Escolhes um jogador da lista ou crias um novo. Depois indicas equipas, competição e escalão, e tocas na posição em que ele vai jogar.</p>
+            <p lang="en">Pick a player from your list or create one. Then set the teams, competition and age group, and tap the position they'll play.</p>
+            <ul lang="pt"><li>Ficha com número, idade, pé preferido e posições habituais</li><li>O escalão define a duração (2×45 a 2×25, ou à medida)</li><li>Titular ou suplente; data, hora e local gravados</li><li>Pontos sugeridos para cada posição do futebol de 11</li></ul>
+            <ul lang="en"><li>Profile with number, age, preferred foot and usual positions</li><li>The age group sets the length (2×45 to 2×25, or custom)</li><li>Starter or substitute; date, time and venue saved</li><li>Suggested points for every 11-a-side position</li></ul>
+          </div>
+          <div class="shots">
+            <figure><img src="shots/novo-jogo.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Novo jogo</figcaption><figcaption lang="en">New match</figcaption></figure>
+            <figure><img src="shots/posicao.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Posição no campo</figcaption><figcaption lang="en">Position on the pitch</figcaption></figure>
+            <figure><img src="shots/pontos.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Pontos da posição</figcaption><figcaption lang="en">Position points</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="n">02</div>
+          <div>
+            <h3 lang="pt">Durante o jogo</h3><h3 lang="en">During the match</h3>
+            <p lang="pt">Um toque por ação. Por baixo dos pontos, cada botão mostra quanto a nota vai mudar se tocares agora (→ +0.10). Depois do toque aparece o motivo.</p>
+            <p lang="en">One tap per action. Under its points, each button shows how much the rating will change if you tap now (→ +0.10). After the tap, the reason appears.</p>
+            <ul lang="pt"><li>Relógio por parte, resultado e substituições</li><li>Local de cada ação no campo, com campo invertível e terços</li><li>Notas escritas, notas de voz e comandos de voz (Pro)</li><li>Anular, trocar ou mover qualquer ação — a nota recalcula</li><li>Link para quem não está no estádio acompanhar o jogo</li></ul>
+            <ul lang="en"><li>Clock per half, score and substitutions</li><li>Location of each action on the pitch, flippable, with thirds</li><li>Written notes, voice notes and voice commands (Pro)</li><li>Undo, change or move any action — the rating recalculates</li><li>A link so people not at the ground can follow the match</li></ul>
+          </div>
+          <div class="shots">
+            <figure><img src="shots/direto.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Jogo em direto, com o motivo da mudança</figcaption><figcaption lang="en">Live match, with the reason for the change</figcaption></figure>
+            <figure><img src="shots/local.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Onde aconteceu</figcaption><figcaption lang="en">Where it happened</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="n">03</div>
+          <div>
+            <h3 lang="pt">Avaliação e resumo</h3><h3 lang="en">Evaluation and summary</h3>
+            <p lang="pt">No apito final registas a tua opinião: potencial, recomendação e atributos de 1 a 5. Depois vem o resumo.</p>
+            <p lang="en">At the final whistle you record your view: potential, recommendation and 1–5 attributes. Then comes the summary.</p>
+            <ul lang="pt"><li>Mapa de calor e mapa de ações (positivas e negativas)</li><li>Repartição por Remate, Passe, Drible, Defesa, Guarda-redes</li><li>«Como se chegou à nota»: cada parcela com o porquê</li><li>Evolução da nota, estatísticas e cronologia completa</li><li>Relatório em texto e CSV</li></ul>
+            <ul lang="en"><li>Heatmap and action map (good and bad)</li><li>Breakdown by Shooting, Passing, Dribbling, Defending, Goalkeeping</li><li>"How the rating was reached": every part with its reason</li><li>Rating timeline, stats and full event log</li><li>Text report and CSV</li></ul>
+          </div>
+          <div class="shots">
+            <figure><img src="shots/resumo.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Resumo e mapa de calor</figcaption><figcaption lang="en">Summary and heatmap</figcaption></figure>
+            <figure><img src="shots/nota-explicada.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">A nota, linha a linha</figcaption><figcaption lang="en">The rating, line by line</figcaption></figure>
+            <figure><img src="shots/mapa-acoes.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Atributos e mapa de ações</figcaption><figcaption lang="en">Attributes and action map</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="n">04</div>
+          <div>
+            <h3 lang="pt">Nada fica escondido</h3><h3 lang="en">Nothing is hidden</h3>
+            <p lang="pt">A cronologia mostra, para cada ação, os pontos dela, o que deu de facto à nota e a nota nesse minuto. O gráfico mostra a nota ao longo do jogo.</p>
+            <p lang="en">The event log shows, for each action, its points, what it actually added to the rating and the rating at that minute. The chart shows the rating over the match.</p>
+            <ul lang="pt"><li>Avaliação final antes do resumo, para não seres influenciado</li><li>Toca num evento para o apagar ou ouvir a nota de voz</li><li>Reabrir o jogo para corrigir</li></ul>
+            <ul lang="en"><li>Final evaluation before the summary, so you aren't swayed</li><li>Tap an event to delete it or hear its voice note</li><li>Reopen the match to fix it</li></ul>
+          </div>
+          <div class="shots">
+            <figure><img src="shots/avaliacao.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Avaliação final</figcaption><figcaption lang="en">Final evaluation</figcaption></figure>
+            <figure><img src="shots/evolucao.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Evolução e estatísticas</figcaption><figcaption lang="en">Timeline and stats</figcaption></figure>
+            <figure><img src="shots/cronologia.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Cronologia</figcaption><figcaption lang="en">Event log</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="n">05</div>
+          <div>
+            <h3 lang="pt">Jogadores ao longo da época</h3><h3 lang="en">Players across the season</h3>
+            <p lang="pt">Cada observação fica na ficha do jogador. O Player Intelligence junta tudo: média ponderada pelos minutos, evolução, perfil por área e números por 90 minutos.</p>
+            <p lang="en">Every observation goes into the player's file. Player Intelligence brings it together: minutes-weighted average, progress, profile by area and per-90 numbers.</p>
+            <ul lang="pt"><li>Melhores indicadores e o que trabalhar</li><li>Nota por posição e atributos médios do olheiro</li><li>Comparar até 3 jogadores, ou 3 jogos lado a lado</li><li>Partilhar a ficha com o próprio jogador, cifrada</li></ul>
+            <ul lang="en"><li>Best indicators and what to work on</li><li>Rating by position and average scout attributes</li><li>Compare up to 3 players, or 3 matches side by side</li><li>Share the file with the player, encrypted</li></ul>
+          </div>
+          <div class="shots">
+            <figure><img src="shots/jogadores.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Jogadores</figcaption><figcaption lang="en">Players</figcaption></figure>
+            <figure><img src="shots/intelligence.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption>Player Intelligence</figcaption></figure>
+            <figure><img src="shots/comparar.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Comparar</figcaption><figcaption lang="en">Compare</figcaption></figure>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="n">06</div>
+          <div>
+            <h3 lang="pt">Partilhar e acompanhar</h3><h3 lang="en">Share and keep track</h3>
+            <p lang="pt">O cartão do jogador é uma imagem pronta para WhatsApp ou Instagram, com QR code. A página inicial resume a tua atividade de olheiro.</p>
+            <p lang="en">The player card is an image ready for WhatsApp or Instagram, with a QR code. The home screen sums up your scouting activity.</p>
+            <ul lang="pt"><li>Cartão com templates, logo do clube e assinatura (Pro)</li><li>Jogos por semana, minutos observados e nota média</li><li>Cópia de segurança .zip para Drive ou iCloud (Pro)</li><li>Tema claro e escuro, tour guiado</li></ul>
+            <ul lang="en"><li>Card with templates, club logo and signature (Pro)</li><li>Matches per week, minutes watched and average rating</li><li>.zip backup to Drive or iCloud (Pro)</li><li>Light and dark theme, guided tour</li></ul>
+          </div>
+          <div class="shots">
+            <figure><img src="shots/cartao.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Cartão do jogador</figcaption><figcaption lang="en">Player card</figcaption></figure>
+            <figure><img src="shots/inicio.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Início</figcaption><figcaption lang="en">Home</figcaption></figure>
+            <figure><img src="shots/jogos.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Observações</figcaption><figcaption lang="en">Observations</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="nota">
+        <span class="kicker"><span lang="pt">A nota</span><span lang="en">The rating</span></span>
+        <h2 lang="pt">Como se chega a um 7.3</h2><h2 lang="en">How you get to a 7.3</h2>
+        <p class="intro" lang="pt">Todos começam em 6.5. Cada ação soma ou tira pontos, mas um golo não pesa o mesmo que um passe, dez minutos não valem um jogo inteiro e passar de 9 é difícil. É esta a conta (regra 8, a atual):</p>
+        <p class="intro" lang="en">Everyone starts at 6.5. Each action adds or removes points, but a goal doesn't weigh the same as a pass, ten minutes aren't a full match, and getting past 9 is hard. This is the maths (rule 8, the current one):</p>
+        <div class="formula">
+          <span lang="pt">nota = <b>curva</b>( 6.5 + <b>c(t)</b> × (rotina + resultado) + decisivas⁺ + baliza a zeros ) + decisivas⁻</span>
+          <span lang="en">rating = <b>curve</b>( 6.5 + <b>c(t)</b> × (routine + result) + decisive⁺ + clean sheet ) + decisive⁻</span>
+          <small lang="pt">limitada a 0–10</small><small lang="en">clamped to 0–10</small>
+        </div>
+        <dl class="rules" lang="pt">
+          <div><dt>Ações decisivas</dt><dd>Valem 0.5 ou mais: golo <b>+1.50</b>, assistência <b>+1.00</b>, grande defesa <b>+0.60</b>, amarelo <b>−0.50</b>, vermelho <b>−2.00</b>, erro que dá golo <b>−1.00</b>. Contam logo por inteiro.</dd></div>
+          <div><dt>Rotina e repetições</dt><dd>Passes, duelos, cortes, perdas. A partir da 5.ª ação igual (num jogo de 90') cada uma conta metade, boa ou má. Registar mais passes não infla a nota.</dd></div>
+          <div><dt>Tempo jogado, c(t)</dt><dd><b>c = t / (t + 5)</b>. A rotina conta 50 % aos 5', 75 % aos 15', 90 % aos 45' e 95 % aos 90'.</dd></div>
+          <div><dt>Duração do escalão</dt><dd>A rotina vale <b>× 90 / duração</b>: Sub-11 × 1.8, Sub-13 × 1.5, Sub-15 × 1.29. Um 7 quer dizer o mesmo em todos os escalões.</dd></div>
+          <div><dt>Resultado e baliza a zeros</dt><dd><b>±0.05</b> por golo de diferença, no máximo ±0.20. Sem golos sofridos: guarda-redes <b>+0.20</b>, centrais e laterais <b>+0.10</b>.</dd></div>
+          <div><dt>Curva acima de 8</dt><dd>Até 8 é a soma; acima sobe a metade da velocidade, <b>8 + 2·tanh((x − 8)/4)</b>, e nunca passa de 10.</dd></div>
+          <div><dt>Cartões depois da curva</dt><dd>Cartões, erro que dá golo, perda perigosa e penálti cometido descontam depois da curva. Um amarelo tira sempre 0.5, mesmo a quem está no 10.</dd></div>
+          <div><dt>Inatividade</dt><dd>Sem ações durante 15 % do jogo (ajustável): −0.10, −0.15, −0.20, até <b>−0.50</b> por jogo. Não se aplica ao guarda-redes.</dd></div>
+        </dl>
+        <dl class="rules" lang="en">
+          <div><dt>Decisive actions</dt><dd>Worth 0.5 or more: goal <b>+1.50</b>, assist <b>+1.00</b>, big save <b>+0.60</b>, yellow <b>−0.50</b>, red <b>−2.00</b>, error leading to goal <b>−1.00</b>. They count in full straight away.</dd></div>
+          <div><dt>Routine and repeats</dt><dd>Passes, duels, clearances, lost balls. From the 5th identical action (in a 90' match) each counts half, good or bad. Logging more passes doesn't inflate the rating.</dd></div>
+          <div><dt>Time played, c(t)</dt><dd><b>c = t / (t + 5)</b>. Routine counts 50% at 5', 75% at 15', 90% at 45' and 95% at 90'.</dd></div>
+          <div><dt>Age-group length</dt><dd>Routine is worth <b>× 90 / length</b>: U11 × 1.8, U13 × 1.5, U15 × 1.29. A 7 means the same in every age group.</dd></div>
+          <div><dt>Result and clean sheet</dt><dd><b>±0.05</b> per goal of difference, at most ±0.20. No goals conceded: goalkeeper <b>+0.20</b>, centre-backs and full-backs <b>+0.10</b>.</dd></div>
+          <div><dt>Curve above 8</dt><dd>Up to 8 it's the sum; above it climbs at half speed, <b>8 + 2·tanh((x − 8)/4)</b>, and never goes past 10.</dd></div>
+          <div><dt>Cards after the curve</dt><dd>Cards, error leading to goal, dangerous loss and penalty conceded are subtracted after the curve. A yellow always costs 0.5, even at 10.</dd></div>
+          <div><dt>Inactivity</dt><dd>No actions for 15% of the match (adjustable): −0.10, −0.15, −0.20, up to <b>−0.50</b> per match. Not applied to goalkeepers.</dd></div>
+        </dl>
+
+        <div class="scale" id="scale"></div>
+
+        <div class="twocol">
+          <div>
+            <h3 lang="pt">Pontos sugeridos</h3><h3 lang="en">Suggested points</h3>
+            <p class="muted" style="font-size:15px;margin-top:8px" lang="pt">Valores base. Cada posição tem o seu perfil (o golo de um central vale +1.80, por exemplo) e no Pro podes mudar todos.</p>
+            <p class="muted" style="font-size:15px;margin-top:8px" lang="en">Base values. Each position has its own profile (a centre-back's goal is worth +1.80, for example) and with Pro you can change them all.</p>
+            <div class="tblwrap" id="weights"></div>
+          </div>
+          <div class="shots" style="align-self:start">
+            <figure><img src="shots/como-funciona.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">A explicação dentro da app</figcaption><figcaption lang="en">The explanation inside the app</figcaption></figure>
+            <figure><img src="shots/exemplos.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Exemplos calculados pela app</figcaption><figcaption lang="en">Examples calculated by the app</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="exemplos">
+        <span class="kicker"><span lang="pt">Exemplos</span><span lang="en">Examples</span></span>
+        <h2 lang="pt">Oito jogos, a conta toda</h2><h2 lang="en">Eight matches, all the maths</h2>
+        <p class="intro" lang="pt">Calculados aqui na página com a mesma conta da app. Os seis primeiros são os jogos-tipo da página de ajuda da app e dão as mesmas notas.</p>
+        <p class="intro" lang="en">Calculated right here on the page with the same maths as the app. The first six are the sample matches from the app's help page and give the same ratings.</p>
+        <div class="exs" id="examples"></div>
+      </section>
+
+      <section id="calculadora">
+        <span class="kicker"><span lang="pt">Calculadora</span><span lang="en">Calculator</span></span>
+        <h2 lang="pt">Faz a tua conta</h2><h2 lang="en">Do the maths yourself</h2>
+        <p class="intro" lang="pt">Monta um jogo. Ao lado de cada ação vês quanto a nota mudaria, como nos botões da app.</p>
+        <p class="intro" lang="en">Build a match. Next to each action you see how much the rating would change, like the app's buttons.</p>
+        <div class="calc">
+          <div>
+            <div class="presets" id="presets"></div>
+            <div class="ctl">
+              <label><span lang="pt">Escalão</span><span lang="en">Age group</span><select id="c-age"></select></label>
+              <label><span lang="pt">Minutos</span><span lang="en">Minutes</span><input id="c-min" type="number" min="0" max="120" value="90"></label>
+              <label><span lang="pt">Golos marcados</span><span lang="en">Goals for</span><input id="c-gf" type="number" min="0" max="20" value="0"></label>
+              <label><span lang="pt">Golos sofridos</span><span lang="en">Goals against</span><input id="c-ga" type="number" min="0" max="20" value="0"></label>
+              <label><span lang="pt">Posição</span><span lang="en">Position</span><select id="c-pos"></select></label>
+            </div>
+            <div class="actlist" id="acts"></div>
+            <p style="margin-top:16px"><button class="linkbtn" id="c-reset" type="button"><span lang="pt">Limpar ações</span><span lang="en">Clear actions</span></button></p>
+          </div>
+          <div class="out" aria-live="polite">
+            <div class="big"><div class="score" id="r-badge">6.5</div><div><div class="verdict" id="r-verdict"></div><div class="muted" style="font-size:14px" id="r-sub"></div></div></div>
+            <div id="r-table"></div>
+            <p class="muted" style="font-size:13px;margin:12px 0 0" lang="pt">Não inclui a inatividade nem pontos personalizados.</p>
+            <p class="muted" style="font-size:13px;margin:12px 0 0" lang="en">Doesn't include inactivity or custom points.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="planos">
+        <span class="kicker"><span lang="pt">Planos</span><span lang="en">Plans</span></span>
+        <h2 lang="pt">O scouting ao vivo é grátis</h2><h2 lang="en">Live scouting is free</h2>
+        <p class="intro" lang="pt">Sem anúncios em nenhum plano. O Free tem tudo o que é preciso para avaliar um jogo; o Pro serve para juntar e analisar muitas observações.</p>
+        <p class="intro" lang="en">No ads on any plan. Free has everything you need to rate a match; Pro is for gathering and analysing many observations.</p>
+        <div class="plans">
+          <div class="tblwrap">
+            <table class="cmp">
+              <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
+              <tbody lang="pt">
+                <tr><td>Avaliação ao vivo, todas as posições e escalões</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Mapa do campo, cronómetro, substituições, notas</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Avaliação final e nota explicada</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Receber a ficha partilhada por um olheiro</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Jogadores / jogos guardados</td><td class="num">5 / 10</td><td>ilimitados</td></tr>
+                <tr><td>Cartão do jogador</td><td class="x">com marca</td><td>templates, logo, assinatura</td></tr>
+                <tr><td>Mapas de calor, de ações e gráficos de evolução</td><td class="x">pré-visual.</td><td class="y">✓</td></tr>
+                <tr><td>Player Intelligence (média, evolução, perfil, por 90')</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Comparar até 3 jogadores ou 3 jogos</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Pontos personalizados por posição</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Comandos de voz</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Partilhar a ficha com o jogador</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Exportação CSV de todos os eventos</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Cópia de segurança e restauro (.zip, Drive / iCloud)</td><td class="x">—</td><td class="y">✓</td></tr>
+              </tbody>
+              <tbody lang="en">
+                <tr><td>Live rating, every position and age group</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Pitch map, clock, substitutions, notes</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Final evaluation and explained rating</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Receive a file shared by a scout</td><td class="y">✓</td><td class="y">✓</td></tr>
+                <tr><td>Players / matches saved</td><td class="num">5 / 10</td><td>unlimited</td></tr>
+                <tr><td>Player card</td><td class="x">branded</td><td>templates, logo, signature</td></tr>
+                <tr><td>Heatmaps, action maps and timeline charts</td><td class="x">preview</td><td class="y">✓</td></tr>
+                <tr><td>Player Intelligence (average, progress, profile, per 90')</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Compare up to 3 players or 3 matches</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Custom points per position</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Voice commands</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Share the file with the player</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>CSV export of every event</td><td class="x">—</td><td class="y">✓</td></tr>
+                <tr><td>Backup and restore (.zip, Drive / iCloud)</td><td class="x">—</td><td class="y">✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 lang="pt">Preços do Pro</h3><h3 lang="en">Pro pricing</h3>
+            <div class="prices" style="margin-top:12px">
+              <div class="price"><b lang="pt">Anual <span class="tag">MELHOR VALOR</span></b><b lang="en">Annual <span class="tag">BEST VALUE</span></b><span class="amt">24,99 €</span><span class="d" lang="pt">por ano · cerca de 2,08 € por mês</span><span class="d" lang="en">per year · about €2.08 a month</span></div>
+              <div class="price"><b lang="pt">Mensal</b><b lang="en">Monthly</b><span class="amt">2,99 €</span><span class="d" lang="pt">por mês · cancelas quando quiseres</span><span class="d" lang="en">per month · cancel any time</span></div>
+              <div class="price"><b lang="pt">Vitalício <span class="tag">LANÇAMENTO</span></b><b lang="en">Lifetime <span class="tag">LAUNCH</span></b><span class="amt">49,99 €</span><span class="d" lang="pt">pagamento único, para sempre</span><span class="d" lang="en">one-off payment, forever</span></div>
+              <div class="price club"><b lang="pt">Club / academias</b><b lang="en">Club / academies</b><span class="amt" lang="pt">Brevemente</span><span class="amt" lang="en">Coming soon</span><span class="d" lang="pt">Vários olheiros, jogadores partilhados e relatórios para a direção técnica (79–199 € por ano).</span><span class="d" lang="en">Several scouts, shared players and reports for the technical staff (€79–199 a year).</span></div>
+            </div>
+            <p class="muted" style="font-size:13px;margin-top:14px" lang="pt">Preços em Portugal; a loja mostra o preço do teu país. As subscrições renovam automaticamente, salvo cancelamento até 24 h antes do fim do período, na tua conta da Play Store ou App Store.</p>
+            <p class="muted" style="font-size:13px;margin-top:14px" lang="en">Prices in Portugal; the store shows the price for your country. Subscriptions renew automatically unless cancelled at least 24 h before the period ends, in your Play Store or App Store account.</p>
+            <div class="shots" style="margin-top:20px">
+              <figure><img src="shots/pro.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">O que o Pro inclui</figcaption><figcaption lang="en">What Pro includes</figcaption></figure>
+              <figure><img src="shots/planos.jpg" alt="" loading="lazy" width="540" height="1040"><figcaption lang="pt">Planos na app</figcaption><figcaption lang="en">Plans in the app</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacidade">
+        <span class="kicker"><span lang="pt">Privacidade</span><span lang="en">Privacy</span></span>
+        <h2 lang="pt">Os dados ficam no teu telemóvel</h2><h2 lang="en">Your data stays on your phone</h2>
+        <p class="intro" lang="pt">Não há conta, email nem palavra-passe. Jogadores, jogos e relatórios ficam numa base de dados no dispositivo e tudo funciona sem rede. Só sai a ficha que decidires partilhar com um jogador, e sai cifrada. As estatísticas de utilização são anónimas, opcionais e nunca incluem nomes. <a href="privacy.html">Política de privacidade</a>.</p>
+        <p class="intro" lang="en">No account, email or password. Players, matches and reports live in a database on the device and everything works offline. Only the file you choose to share with a player leaves it, encrypted. Usage stats are anonymous, optional and never include names. <a href="privacy.html">Privacy policy</a>.</p>
+      </section>
+
+      <section id="faq">
+        <span class="kicker">FAQ</span>
+        <h2 lang="pt">Perguntas frequentes</h2><h2 lang="en">Common questions</h2>
+        <div style="margin-top:28px" lang="pt">
+          <details><summary>É a mesma nota do Sofascore?</summary><p>Segue a mesma escala (começa em 6.5, vai de 0 a 10), mas é calculada a partir do que tu registas. E mostra sempre de onde vem cada décima.</p></details>
+          <details><summary>Registar mais ações dá nota mais alta?</summary><p>Não por si só. A partir da 5.ª ação igual cada uma vale metade, e a rotina é pesada pelo tempo jogado. Quem regista tudo e quem regista só o essencial chegam a notas parecidas.</p></details>
+          <details><summary>E se tocar no botão errado?</summary><p>Na lista de eventos podes trocar a ação, mudar o minuto ou o local, ou apagá-la. A nota recalcula logo, e a ordem das ações não muda o resultado.</p></details>
+          <details><summary>Os jogos antigos mudam quando a fórmula muda?</summary><p>Não. Cada jogo guarda a regra com que foi calculado. Se quiseres, em Definições → Nota e pontuações recalculas os jogos passados com a regra atual; a app faz uma cópia antes e deixa repor os originais.</p></details>
+          <details><summary>Funciona sem internet?</summary><p>Sim, incluindo o Pro, que fica guardado no telemóvel.</p></details>
+          <details><summary>Serve para futebol de formação?</summary><p>Foi feito para isso: duração por escalão, suplentes, minutos jogados e uma escala ajustada para que um 7 num Sub-11 valha o mesmo que um 7 num jogo sénior.</p></details>
+          <details><summary>O jogador paga para ver a ficha?</summary><p>Não. Receber e ver a ficha partilhada por um olheiro é grátis.</p></details>
+          <details><summary>Atualizar a app apaga os meus jogos?</summary><p>Não. As atualizações nunca apagam dados. Com o Pro podes ainda guardar cópias de segurança no Drive ou no iCloud.</p></details>
+        </div>
+        <div style="margin-top:28px" lang="en">
+          <details><summary>Is it the same rating as Sofascore?</summary><p>It uses the same scale (starts at 6.5, goes from 0 to 10), but it's calculated from what you log. And it always shows where each tenth comes from.</p></details>
+          <details><summary>Does logging more actions give a higher rating?</summary><p>Not on its own. From the 5th identical action each one is worth half, and routine play is weighted by time played. Someone who logs everything and someone who logs only the essentials end up close.</p></details>
+          <details><summary>What if I tap the wrong button?</summary><p>In the event list you can change the action, its minute or location, or delete it. The rating recalculates at once, and the order of actions doesn't change the result.</p></details>
+          <details><summary>Do old matches change when the formula changes?</summary><p>No. Each match keeps the rule it was calculated with. If you want, Settings → Rating and points recalculates past matches with the current rule; the app makes a backup first and lets you restore the originals.</p></details>
+          <details><summary>Does it work without internet?</summary><p>Yes, including Pro, which is stored on the phone.</p></details>
+          <details><summary>Is it suitable for youth football?</summary><p>It was built for it: length by age group, substitutes, minutes played and an adjusted scale so a 7 in U11 means the same as a 7 in a senior match.</p></details>
+          <details><summary>Does the player pay to see the file?</summary><p>No. Receiving and viewing a file shared by a scout is free.</p></details>
+          <details><summary>Will updating the app delete my matches?</summary><p>No. Updates never delete data. With Pro you can also keep backups in Drive or iCloud.</p></details>
+        </div>
+      </section>
     </div>
 
-    <!-- ================= PÚBLICO-ALVO ================= -->
-    <section id="para-quem">
-      <h2 class="section-title"><span lang="pt">Para quem é</span><span lang="en">Who it's for</span></h2>
-      <div class="aud">
-        <div class="card"><h3>🔭 <span lang="pt">Olheiros</span><span lang="en">Scouts</span></h3>
-          <p lang="pt">Avaliar jogadores em campo de forma consistente, jogo após jogo, e chegar à reunião com dados — não só impressões.</p>
-          <p lang="en">Rate players at the ground consistently, match after match, and walk into the meeting with data — not just impressions.</p></div>
-        <div class="card"><h3>🧑‍🏫 <span lang="pt">Treinadores de formação</span><span lang="en">Youth coaches</span></h3>
-          <p lang="pt">Acompanhar a evolução dos jogadores do plantel, com a duração certa de cada escalão (Sub-11 a Sénior).</p>
-          <p lang="en">Follow your squad's development, with the correct match length for every age group (U11 to Senior).</p></div>
-        <div class="card"><h3>📈 <span lang="pt">Analistas e clubes</span><span lang="en">Analysts &amp; clubs</span></h3>
-          <p lang="pt">Perfis por área, estatísticas por 90', comparação de jogadores e exportação CSV para as vossas ferramentas.</p>
-          <p lang="en">Profiles by area, per-90 stats, player comparison and CSV export for your own tools.</p></div>
-        <div class="card"><h3>👪 <span lang="pt">Pais e jogadores</span><span lang="en">Parents &amp; players</span></h3>
-          <p lang="pt">Registar os jogos do filho, partilhar o cartão do jogador e receber a ficha que o olheiro partilhou — grátis.</p>
-          <p lang="en">Log your child's matches, share the player card and receive the card a scout shared — for free.</p></div>
-      </div>
-    </section>
-
-    <!-- ================= COMO FUNCIONA ================= -->
-    <section id="como">
-      <h2 class="section-title"><span lang="pt">Como funciona</span><span lang="en">How it works</span></h2>
-      <p class="lead" lang="pt">Do apito inicial ao relatório em seis passos.</p>
-      <p class="lead" lang="en">From kick-off to report in six steps.</p>
-      <div class="steps">
-        <div class="step"><h3 lang="pt">Novo jogo</h3><h3 lang="en">New match</h3>
-          <p lang="pt">Escolhe ou cria o jogador (foto, número, idade, pé, posições habituais), a equipa, o adversário, a competição e o escalão.</p>
-          <p lang="en">Pick or create the player (photo, number, age, foot, usual positions), team, opponent, competition and age group.</p></div>
-        <div class="step"><h3 lang="pt">Posição</h3><h3 lang="en">Position</h3>
-          <p lang="pt">Toca no mapa do campo: todas as posições do futebol de 11. Cada posição tem as suas ações e pontos sugeridos.</p>
-          <p lang="en">Tap the pitch map: every 11-a-side position. Each position has its own suggested actions and points.</p></div>
-        <div class="step"><h3 lang="pt">Jogo em direto</h3><h3 lang="en">Live match</h3>
-          <p lang="pt">Um toque por ação. Cada botão mostra quanto a nota muda (→ +0.13). Relógio por parte, resultado, substituições, notas de voz e local da ação 📍.</p>
-          <p lang="en">One tap per action. Every button shows how much the rating will change (→ +0.13). Clock per half, score, subs, voice notes and action location 📍.</p></div>
-        <div class="step"><h3 lang="pt">Corrigir</h3><h3 lang="en">Fix mistakes</h3>
-          <p lang="pt">Enganaste-te? Troca, move ou apaga qualquer ação — a nota é recalculada na hora.</p>
-          <p lang="en">Tapped the wrong one? Change, move or delete any action — the rating is recalculated instantly.</p></div>
-        <div class="step"><h3 lang="pt">Avaliação final</h3><h3 lang="en">Final evaluation</h3>
-          <p lang="pt">Potencial, recomendação, atributos de 1 a 5, pontos fortes, a melhorar e notas do olheiro.</p>
-          <p lang="en">Potential, recommendation, 1–5 attributes, strengths, areas to improve and scout notes.</p></div>
-        <div class="step"><h3 lang="pt">Resumo e partilha</h3><h3 lang="en">Summary &amp; sharing</h3>
-          <p lang="pt">Mapa de calor, mapa de ações, evolução da nota, «Como se chegou à nota», cartão do jogador com QR e link do jogo.</p>
-          <p lang="en">Heatmap, action map, rating timeline, "How the rating was reached", player card with QR code and match link.</p></div>
-      </div>
-
-      <div class="gallery" style="margin-top:28px">
-        <figure><img src="screenshots/01-jogo-direto.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Jogo em direto</b><b lang="en">Live match</b><span lang="pt">A nota muda a cada ação</span><span lang="en">The rating moves with every action</span></figcaption></figure>
-        <figure><img src="screenshots/02-resumo-topo.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Resumo</b><b lang="en">Summary</b><span lang="pt">Nota final e mapa de calor</span><span lang="en">Final rating and heatmap</span></figcaption></figure>
-        <figure><img src="screenshots/03-resumo-reparticao.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Repartição</b><b lang="en">Breakdown</b><span lang="pt">Pontos por categoria e avaliação</span><span lang="en">Points by category and evaluation</span></figcaption></figure>
-        <figure><img src="screenshots/04-resumo-mapa-acoes.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Mapa de ações</b><b lang="en">Action map</b><span lang="pt">Onde aconteceu cada ação</span><span lang="en">Where each action happened</span></figcaption></figure>
-        <figure><img src="screenshots/05-posicao.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Posição</b><b lang="en">Position</b><span lang="pt">Escolha no mapa do campo</span><span lang="en">Picked on the pitch map</span></figcaption></figure>
-        <figure><img src="screenshots/06-acoes-posicao.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Pontos por posição</b><b lang="en">Points by position</b><span lang="pt">Ajustáveis (Pro)</span><span lang="en">Customisable (Pro)</span></figcaption></figure>
-        <figure><img src="screenshots/07-inicio.jpg" alt="" loading="lazy" width="600" height="1304"><figcaption><b lang="pt">Início</b><b lang="en">Home</b><span lang="pt">A tua atividade de olheiro</span><span lang="en">Your scouting activity</span></figcaption></figure>
-      </div>
-      <p class="note" style="text-align:center" lang="en">Screenshots shown in Portuguese; the app is fully available in English.</p>
-    </section>
-
-    <!-- ================= FUNCIONALIDADES ================= -->
-    <section id="funcionalidades">
-      <h2 class="section-title"><span lang="pt">Funcionalidades</span><span lang="en">Features</span></h2>
-      <div class="cards">
-        <div class="card"><h3>⚽ <span lang="pt">Avaliação ao vivo</span><span lang="en">Live rating</span></h3><p lang="pt">Mais de 45 ações (passes, dribles, remates, desarmes, duelos, defesas, cartões, erros…) com pontos sugeridos por posição.</p><p lang="en">45+ actions (passes, dribbles, shots, tackles, duels, saves, cards, errors…) with suggested points per position.</p></div>
-        <div class="card"><h3>🔍 <span lang="pt">Nota transparente</span><span lang="en">Transparent rating</span></h3><p lang="pt">Cada botão mostra o efeito real na nota, cada ação na cronologia diz o que deu, e o resumo explica a nota linha a linha.</p><p lang="en">Each button shows its real effect on the rating, the timeline says what each action gave, and the summary explains the rating line by line.</p></div>
-        <div class="card"><h3>🗺️ <span lang="pt">Campo à tua medida</span><span lang="en">Your pitch, your way</span></h3><p lang="pt">Marca onde aconteceu cada ação, inverte o campo conforme o sentido de ataque (troca sozinho ao intervalo) e divide-o em terços.</p><p lang="en">Mark where each action happened, flip the pitch to the attacking direction (switches itself at half-time) and split it into thirds.</p></div>
-        <div class="card"><h3>🗣️ <span lang="pt">Comandos de voz</span><span lang="en">Voice commands</span></h3><p lang="pt">Dita «passe certo, drible e perda de bola» sem tirar os olhos do jogo. <em>Pro</em></p><p lang="en">Say "good pass, dribble and lost ball" without taking your eyes off the game. <em>Pro</em></p></div>
-        <div class="card"><h3>🏃 <span lang="pt">Formação</span><span lang="en">Youth football</span></h3><p lang="pt">Duração por escalão (Sénior, Sub-19, Sub-17, Sub-15, Sub-13, Sub-11 ou à medida), titular/suplente e minutos jogados.</p><p lang="en">Length by age group (Senior, U19, U17, U15, U13, U11 or custom), starter/sub and minutes played.</p></div>
-        <div class="card"><h3>📊 <span lang="pt">Relatórios</span><span lang="en">Reports</span></h3><p lang="pt">Repartição por Remate, Passe, Drible, Defesa e Guarda-redes, mapa de calor, mapa de ações, evolução, relatório em texto e CSV.</p><p lang="en">Breakdown by Shooting, Passing, Dribbling, Defending and Goalkeeping, heatmap, action map, timeline, text report and CSV.</p></div>
-        <div class="card"><h3>🔗 <span lang="pt">Partilha</span><span lang="en">Sharing</span></h3><p lang="pt">Cartão do jogador em imagem com QR code e um link interativo do jogo que abre no browser de quem recebe.</p><p lang="en">Player card image with QR code and an interactive match link that opens in the recipient's browser.</p></div>
-        <div class="card"><h3>🧠 Player Intelligence</h3><p lang="pt">Média ponderada pelos minutos, evolução, perfil por área, estatísticas por 90' e comparação de até 3 jogadores. <em>Pro</em></p><p lang="en">Minutes-weighted average, evolution, profile by area, per-90 stats and comparing up to 3 players. <em>Pro</em></p></div>
-        <div class="card"><h3>📇 <span lang="pt">Ficha partilhada</span><span lang="en">Shared player file</span></h3><p lang="pt">Partilha a ficha com o próprio jogador: ele vê os jogos completos na app dele, offline e sempre atualizada, cifrada.</p><p lang="en">Share the file with the player: they see the full matches in their own app, offline, always up to date and encrypted.</p></div>
-        <div class="card"><h3>💾 <span lang="pt">Cópia de segurança</span><span lang="en">Backup</span></h3><p lang="pt">Cria e restaura cópias dos teus dados. Atualizar a app nunca apaga jogos. <em>Pro</em></p><p lang="en">Create and restore backups of your data. Updating the app never deletes matches. <em>Pro</em></p></div>
-        <div class="card"><h3>🔒 <span lang="pt">Privado</span><span lang="en">Private</span></h3><p lang="pt">Sem conta e sem anúncios. Os dados ficam no teu telemóvel; só sai o que decidires partilhar.</p><p lang="en">No account and no ads. Data stays on your phone; only what you choose to share leaves it.</p></div>
-        <div class="card"><h3>🌍 <span lang="pt">5 idiomas</span><span lang="en">5 languages</span></h3><p lang="pt">Português, English, Español, Français e Italiano, com tema claro e escuro e um tour guiado.</p><p lang="en">Portuguese, English, Spanish, French and Italian, with light and dark themes and a guided tour.</p></div>
-      </div>
-    </section>
-
-    <!-- ================= A NOTA ================= -->
-    <section id="nota">
-      <h2 class="section-title"><span lang="pt">Como é calculada a nota</span><span lang="en">How the rating is calculated</span></h2>
-      <p class="lead" lang="pt">Todos começam em <b>6.5</b>. Cada ação soma ou tira pontos, mas não de forma cega: a app distingue lances decisivos de rotina, tem em conta o tempo jogado e o escalão, e torna as notas altas difíceis de alcançar.</p>
-      <p class="lead" lang="en">Everyone starts at <b>6.5</b>. Each action adds or removes points, but not blindly: the app tells decisive moments from routine play, accounts for time played and age group, and makes high ratings hard to reach.</p>
-
-      <div class="formula">
-        <span lang="pt">nota = <b>curva</b>( 6.5 + <b>c(t)</b> × (rotina + resultado) + decisivas⁺ + baliza a zeros ) + decisivas⁻</span>
-        <span lang="en">rating = <b>curve</b>( 6.5 + <b>c(t)</b> × (routine + result) + decisive⁺ + clean sheet ) + decisive⁻</span>
-        <br><span style="opacity:.7;font-size:13px" lang="pt">limitada a 0 – 10 · regra 8 (atual)</span><span style="opacity:.7;font-size:13px" lang="en">clamped to 0 – 10 · rule 8 (current)</span>
-      </div>
-
-      <div class="rules">
-        <div class="rule"><h3>⚡ <span lang="pt">Ações decisivas</span><span lang="en">Decisive actions</span></h3>
-          <p lang="pt">Valor ≥ 0.5 (golo <span class="n">+1.50</span>, assistência <span class="n">+1.00</span>, grande defesa <span class="n">+0.60</span>, amarelo <span class="n">−0.50</span>, vermelho <span class="n">−2.00</span>, erro que dá golo <span class="n">−1.00</span>…). Contam logo <b>por inteiro</b>, ao minuto 1 ou ao 90.</p>
-          <p lang="en">Worth ≥ 0.5 (goal <span class="n">+1.50</span>, assist <span class="n">+1.00</span>, big save <span class="n">+0.60</span>, yellow <span class="n">−0.50</span>, red <span class="n">−2.00</span>, error leading to goal <span class="n">−1.00</span>…). They count <b>in full</b> straight away, minute 1 or 90.</p></div>
-        <div class="rule"><h3>🔁 <span lang="pt">Rotina e repetições</span><span lang="en">Routine &amp; repeats</span></h3>
-          <p lang="pt">Passes, duelos, cortes, perdas… A partir da <b>5.ª</b> ação igual (jogo de 90') cada uma conta <b>metade</b> — positivas e negativas. Registar mais passes não infla a nota.</p>
-          <p lang="en">Passes, duels, clearances, lost balls… From the <b>5th</b> identical action (90' match) each counts <b>half</b> — good and bad. Logging more passes doesn't inflate the rating.</p></div>
-        <div class="rule"><h3>⏱️ <span lang="pt">Peso do tempo c(t)</span><span lang="en">Time weight c(t)</span></h3>
-          <p lang="pt"><span class="n">c = t / (t + 5)</span>: 5' → 50 %, 15' → 75 %, 45' → 90 %, 90' → 95 %. Dez minutos bons não valem o mesmo que um jogo inteiro bom.</p>
-          <p lang="en"><span class="n">c = t / (t + 5)</span>: 5' → 50%, 15' → 75%, 45' → 90%, 90' → 95%. Ten good minutes aren't worth the same as a full good match.</p></div>
-        <div class="rule"><h3>🧒 <span lang="pt">Duração do escalão</span><span lang="en">Age-group length</span></h3>
-          <p lang="pt">A rotina vale <span class="n">× 90 / duração</span>: Sub-11 (2×25) × 1.8, Sub-13 (2×30) × 1.5, Sub-15 (2×35) × 1.29. Um «7» quer dizer o mesmo em todos os escalões.</p>
-          <p lang="en">Routine is worth <span class="n">× 90 / length</span>: U11 (2×25) × 1.8, U13 (2×30) × 1.5, U15 (2×35) × 1.29. A "7" means the same in every age group.</p></div>
-        <div class="rule"><h3>🏁 <span lang="pt">Resultado e baliza a zeros</span><span lang="en">Result &amp; clean sheet</span></h3>
-          <p lang="pt"><span class="n">±0.05</span> por golo de diferença (máx. ±0.20), × c(t). Sem golos sofridos: guarda-redes <span class="n">+0.20</span>, centrais e laterais <span class="n">+0.10</span>.</p>
-          <p lang="en"><span class="n">±0.05</span> per goal of difference (max ±0.20), × c(t). No goals conceded: goalkeeper <span class="n">+0.20</span>, centre-backs and full-backs <span class="n">+0.10</span>.</p></div>
-        <div class="rule"><h3>📈 <span lang="pt">Curva acima de 8</span><span lang="en">Curve above 8</span></h3>
-          <p lang="pt">Até 8 é a soma. Acima, sobe a metade da velocidade: <span class="n">8 + 2·tanh((x − 8)/4)</span>. Nunca passa de 10 — um 9+ é mesmo raro.</p>
-          <p lang="en">Up to 8 it's the sum. Above, it climbs at half speed: <span class="n">8 + 2·tanh((x − 8)/4)</span>. It never passes 10 — a 9+ is genuinely rare.</p></div>
-        <div class="rule"><h3>🟨 <span lang="pt">Cartões depois da curva</span><span lang="en">Cards after the curve</span></h3>
-          <p lang="pt">Os erros graves (cartões, erro que dá golo, perda perigosa, penálti cometido) descontam <b>depois</b> da curva: um amarelo tira sempre 0.5, mesmo a quem está no 10.</p>
-          <p lang="en">Serious errors (cards, error leading to goal, dangerous loss, penalty conceded) are subtracted <b>after</b> the curve: a yellow always costs 0.5, even at 10.</p></div>
-        <div class="rule"><h3>😴 <span lang="pt">Inatividade</span><span lang="en">Inactivity</span></h3>
-          <p lang="pt">Sem ações durante 15 % do jogo (ajustável): −0.10, −0.15, −0.20…, no máximo <span class="n">−0.50</span> por jogo. Não se aplica ao guarda-redes.</p>
-          <p lang="en">No actions for 15% of the match (adjustable): −0.10, −0.15, −0.20…, at most <span class="n">−0.50</span> per match. Doesn't apply to goalkeepers.</p></div>
-        <div class="rule"><h3>✅ <span lang="pt">Garantias</span><span lang="en">Guarantees</span></h3>
-          <p lang="pt">A ordem das ações não importa; uma ação negativa nunca sobe a nota e uma positiva nunca a baixa; o que o botão mostra é exatamente o que a nota muda.</p>
-          <p lang="en">Action order doesn't matter; a negative action never raises the rating and a positive one never lowers it; what the button shows is exactly what the rating changes.</p></div>
-      </div>
-
-      <h3 style="margin-top:28px"><span lang="pt">Escala de cores</span><span lang="en">Colour scale</span></h3>
-      <div class="scale" id="scale"></div>
-
-      <h3 style="margin-top:28px"><span lang="pt">Pontos sugeridos (exemplos)</span><span lang="en">Suggested points (examples)</span></h3>
-      <p class="note" lang="pt">Cada posição tem o seu perfil; no Pro podes ajustar todos os valores. A ordem futebolística mantém-se sempre: golo &gt; assistência &gt; passe para remate &gt; passe certo; falta &gt; amarelo &gt; vermelho.</p>
-      <p class="note" lang="en">Each position has its own profile; with Pro you can adjust every value. Football order always holds: goal &gt; assist &gt; key pass &gt; good pass; foul &gt; yellow &gt; red.</p>
-      <div class="tbl" id="weights"></div>
-    </section>
-
-    <!-- ================= EXEMPLOS ================= -->
-    <section id="exemplos">
-      <h2 class="section-title"><span lang="pt">Exemplos de cálculo</span><span lang="en">Worked examples</span></h2>
-      <p class="lead" lang="pt">Estes jogos são calculados aqui na página com a mesma conta da app (regra 8). As linhas de cada tabela somam sempre à nota final.</p>
-      <p class="lead" lang="en">These matches are calculated right here on the page with the same maths as the app (rule 8). Each table's lines always add up to the final rating.</p>
-      <div class="examples" id="examples"></div>
-    </section>
-
-    <!-- ================= CALCULADORA ================= -->
-    <section id="calculadora">
-      <h2 class="section-title"><span lang="pt">Experimenta: calculadora da nota</span><span lang="en">Try it: rating calculator</span></h2>
-      <p class="lead" lang="pt">Monta um jogo e vê a nota a mudar — tal como no ecrã do jogo em direto.</p>
-      <p class="lead" lang="en">Build a match and watch the rating change — just like on the live match screen.</p>
-      <div class="calc">
-        <div class="panel">
-          <div class="presets" id="presets"></div>
-          <div class="row">
-            <label><span lang="pt">Escalão</span><span lang="en">Age group</span>
-              <select id="c-age"></select></label>
-            <label><span lang="pt">Minutos jogados</span><span lang="en">Minutes played</span>
-              <input id="c-min" type="number" min="0" max="120" value="90"></label>
-          </div>
-          <div class="row">
-            <label><span lang="pt">Golos da equipa</span><span lang="en">Team goals</span><input id="c-gf" type="number" min="0" max="20" value="0"></label>
-            <label><span lang="pt">Golos sofridos</span><span lang="en">Goals conceded</span><input id="c-ga" type="number" min="0" max="20" value="0"></label>
-            <label><span lang="pt">Posição</span><span lang="en">Position</span>
-              <select id="c-pos"></select></label>
-          </div>
-          <div class="acts" id="acts"></div>
-          <p style="margin:12px 0 0"><button class="btn" id="c-reset" type="button"><span lang="pt">Limpar ações</span><span lang="en">Clear actions</span></button></p>
+    <div class="end" id="download">
+      <div class="wrap">
+        <h2 lang="pt">Leva-o para o próximo jogo</h2><h2 lang="en">Take it to the next match</h2>
+        <p style="margin-top:12px;opacity:.85" lang="pt">Grátis para Android, iPhone e iPad. Português, English, Español, Français e Italiano.</p>
+        <p style="margin-top:12px;opacity:.85" lang="en">Free for Android, iPhone and iPad. Portuguese, English, Spanish, French and Italian.</p>
+        <div class="stores">
+          <a href="https://play.google.com/apps/internaltest/4701028716561689987"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC107" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#00C3FF" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#00E676" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#FF3D57" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg><span><small><span lang="pt">Disponível no</span><span lang="en">Get it on</span></small>Google Play</span></a>
+          <a href="https://apps.apple.com/app/id6820147399"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small><span lang="pt">Descarregar na</span><span lang="en">Download on the</span></small>App Store</span></a>
         </div>
-        <div class="panel" aria-live="polite">
-          <div class="result-big"><div class="badge" id="r-badge">6.5</div><div><div class="verdict" id="r-verdict"></div><div class="note" id="r-sub"></div></div></div>
-          <div id="r-table"></div>
-          <p class="note" lang="pt">Simplificação: não inclui a inatividade nem pontos personalizados. Na app, a nota vem sempre explicada no resumo «Como se chegou à nota».</p>
-          <p class="note" lang="en">Simplified: doesn't include inactivity or custom points. In the app, the rating is always explained in the "How the rating was reached" summary.</p>
+        <div class="foot">
+          <span>© 2026 ScoutScore</span>
+          <span><a href="privacy.html"><span lang="pt">Privacidade</span><span lang="en">Privacy</span></a> · <a href="mailto:flameirauk@gmail.com"><span lang="pt">Contacto</span><span lang="en">Contact</span></a></span>
         </div>
       </div>
-    </section>
-
-    <!-- ================= PLANOS ================= -->
-    <section id="planos">
-      <h2 class="section-title"><span lang="pt">Planos</span><span lang="en">Plans</span></h2>
-      <p class="lead" lang="pt">O scouting ao vivo é sempre gratuito e não há publicidade. O Pro desbloqueia a análise e os jogadores ilimitados.</p>
-      <p class="lead" lang="en">Live scouting is always free and there are no ads. Pro unlocks analysis and unlimited players.</p>
-      <div class="plans">
-        <div class="plan">
-          <h3>Free</h3>
-          <div class="price">0 €</div>
-          <p class="sub" lang="pt">Para começar e para quem recebe fichas</p><p class="sub" lang="en">To get started and for players receiving files</p>
-          <ul lang="pt">
-            <li>Avaliação ao vivo, todas as posições e escalões</li>
-            <li>Mapa do campo, cronómetro, substituições, notas</li>
-            <li>Avaliação final do olheiro</li>
-            <li>Nota explicada linha a linha</li>
-            <li>Até 5 jogadores e 10 jogos</li>
-            <li>Cartão do jogador (com marca ScoutScore)</li>
-            <li>Receber a ficha partilhada por um olheiro</li>
-            <li class="no">Mapas e evolução (só pré-visualização)</li>
-          </ul>
-          <ul lang="en">
-            <li>Live rating, every position and age group</li>
-            <li>Pitch map, clock, substitutions, notes</li>
-            <li>Scout's final evaluation</li>
-            <li>Rating explained line by line</li>
-            <li>Up to 5 players and 10 matches</li>
-            <li>Player card (ScoutScore branded)</li>
-            <li>Receive a file shared by a scout</li>
-            <li class="no">Maps and timeline (preview only)</li>
-          </ul>
-        </div>
-        <div class="plan hl">
-          <span class="ribbon" lang="pt">Mais escolhido</span><span class="ribbon" lang="en">Most popular</span>
-          <h3>Pro</h3>
-          <div class="price">24,99 € <small lang="pt">/ ano</small><small lang="en">/ year</small></div>
-          <p class="sub" lang="pt">ou 2,99 € / mês · ou 49,99 € vitalício</p><p class="sub" lang="en">or €2.99 / month · or €49.99 lifetime</p>
-          <ul lang="pt">
-            <li>Tudo do Free</li>
-            <li>Jogadores e jogos ilimitados</li>
-            <li>Player Intelligence: média, evolução, perfil, por 90'</li>
-            <li>Comparar até 3 jogadores por posição</li>
-            <li>Mapa de calor, mapa de ações, evolução da nota</li>
-            <li>Pontos personalizados por posição</li>
-            <li>Comandos de voz</li>
-            <li>Cartão sem marca, com logo do clube e assinatura</li>
-            <li>Partilhar a ficha com o jogador</li>
-            <li>Exportação CSV e cópia de segurança</li>
-          </ul>
-          <ul lang="en">
-            <li>Everything in Free</li>
-            <li>Unlimited players and matches</li>
-            <li>Player Intelligence: average, evolution, profile, per 90'</li>
-            <li>Compare up to 3 players by position</li>
-            <li>Heatmap, action map, rating timeline</li>
-            <li>Custom points per position</li>
-            <li>Voice commands</li>
-            <li>Watermark-free card with club logo and signature</li>
-            <li>Share the player file with the player</li>
-            <li>CSV export and backup</li>
-          </ul>
-        </div>
-        <div class="plan">
-          <h3>Club</h3>
-          <div class="price" lang="pt">Brevemente</div><div class="price" lang="en">Coming soon</div>
-          <p class="sub" lang="pt">Para departamentos de scouting e academias</p><p class="sub" lang="en">For scouting departments and academies</p>
-          <ul lang="pt"><li>Tudo do Pro</li><li>Pensado para várias pessoas no mesmo clube</li><li>Fala connosco se tiveres interesse</li></ul>
-          <ul lang="en"><li>Everything in Pro</li><li>Designed for several people at the same club</li><li>Get in touch if you're interested</li></ul>
-        </div>
-      </div>
-      <p class="note" style="text-align:center;margin-top:12px" lang="pt">Os preços finais são os mostrados pela Google Play / App Store e podem variar por país. Subscrições geridas e canceláveis na loja.</p>
-      <p class="note" style="text-align:center;margin-top:12px" lang="en">Final prices are those shown by Google Play / App Store and may vary by country. Subscriptions are managed and cancelled in the store.</p>
-    </section>
-
-    <!-- ================= PRIVACIDADE ================= -->
-    <section id="privacidade">
-      <h2 class="section-title"><span lang="pt">Os teus dados são teus</span><span lang="en">Your data is yours</span></h2>
-      <div class="cards">
-        <div class="card"><h3>📱 <span lang="pt">No dispositivo</span><span lang="en">On device</span></h3><p lang="pt">Jogadores, jogos e relatórios ficam numa base de dados local no teu telemóvel.</p><p lang="en">Players, matches and reports live in a local database on your phone.</p></div>
-        <div class="card"><h3>🙅 <span lang="pt">Sem conta</span><span lang="en">No account</span></h3><p lang="pt">Não há registo, email ou palavra-passe. Abres e começas.</p><p lang="en">No sign-up, email or password. Open it and start.</p></div>
-        <div class="card"><h3>🔐 <span lang="pt">Partilha cifrada</span><span lang="en">Encrypted sharing</span></h3><p lang="pt">Só sai a ficha que decidires partilhar com um jogador, e vai cifrada.</p><p lang="en">Only the file you choose to share with a player leaves your phone, encrypted.</p></div>
-        <div class="card"><h3>📊 <span lang="pt">Estatísticas anónimas</span><span lang="en">Anonymous stats</span></h3><p lang="pt">Opcionais e desligáveis nas Definições. Nunca incluem nomes de jogadores.</p><p lang="en">Optional and can be turned off in Settings. They never include player names.</p></div>
-      </div>
-      <p style="text-align:center"><a href="privacy.html"><span lang="pt">Ler a política de privacidade</span><span lang="en">Read the privacy policy</span></a></p>
-    </section>
-
-    <!-- ================= FAQ ================= -->
-    <section id="faq">
-      <h2 class="section-title"><span lang="pt">Perguntas frequentes</span><span lang="en">Frequently asked questions</span></h2>
-      <div lang="pt">
-        <details><summary>A nota é igual à do Sofascore?</summary><p>É inspirada nas grandes plataformas de estatística (começa em 6.5, escala de 0 a 10), mas é calculada a partir do que tu registas. A grande diferença é a transparência: a app mostra sempre de onde vem cada décima.</p></details>
-        <details><summary>Registar mais ações dá uma nota mais alta?</summary><p>Não automaticamente. A partir da 5.ª ação igual cada uma vale metade, e a rotina é pesada pelo tempo jogado. Um olheiro que regista tudo e outro que regista só o essencial chegam a notas parecidas.</p></details>
-        <details><summary>E se eu me enganar num botão?</summary><p>Na lista de eventos do jogo podes trocar a ação, mudar o minuto ou o local, ou apagá-la. A nota é recalculada na hora, e a ordem das ações não altera o resultado.</p></details>
-        <details><summary>Os jogos antigos mudam quando a fórmula muda?</summary><p>Não. Cada jogo guarda a regra com que foi calculado. Se quiseres, em Definições → Nota e pontuações podes recalcular os jogos passados com a regra atual (com cópia de segurança e opção de repor os originais).</p></details>
-        <details><summary>Funciona sem internet?</summary><p>Sim. Tudo funciona offline, incluindo o estado Pro, que fica em cache.</p></details>
-        <details><summary>Serve para futebol de formação?</summary><p>Foi pensado para isso: duração por escalão (Sub-11 a Sénior, ou à medida), suplentes, minutos jogados e uma escala ajustada para que um 7 num Sub-11 signifique o mesmo que um 7 num jogo sénior.</p></details>
-        <details><summary>O jogador precisa de pagar para ver a ficha?</summary><p>Não. Receber e ver a ficha partilhada por um olheiro é gratuito.</p></details>
-        <details><summary>Posso mudar os pontos de cada ação?</summary><p>Sim, com o Pro: cada posição tem a sua tabela de pontos editável. Também podes recalcular jogos antigos com os novos pontos.</p></details>
-      </div>
-      <div lang="en">
-        <details><summary>Is the rating the same as Sofascore's?</summary><p>It's inspired by the big stats platforms (starts at 6.5, 0–10 scale), but it's calculated from what you log. The big difference is transparency: the app always shows where every tenth comes from.</p></details>
-        <details><summary>Does logging more actions give a higher rating?</summary><p>Not automatically. From the 5th identical action each one counts half, and routine play is weighted by time played. A scout who logs everything and one who logs only the essentials end up with similar ratings.</p></details>
-        <details><summary>What if I tap the wrong button?</summary><p>In the match's event list you can change the action, its minute or location, or delete it. The rating is recalculated instantly, and action order doesn't change the result.</p></details>
-        <details><summary>Do old matches change when the formula changes?</summary><p>No. Each match stores the rule it was calculated with. If you want, in Settings → Rating and points you can recalculate past matches with the current rule (with a backup and the option to restore the originals).</p></details>
-        <details><summary>Does it work without internet?</summary><p>Yes. Everything works offline, including Pro status, which is cached.</p></details>
-        <details><summary>Is it suitable for youth football?</summary><p>It was built for it: length by age group (U11 to Senior, or custom), substitutes, minutes played and an adjusted scale so a 7 in U11 means the same as a 7 in a senior match.</p></details>
-        <details><summary>Does the player have to pay to see the shared file?</summary><p>No. Receiving and viewing a file shared by a scout is free.</p></details>
-        <details><summary>Can I change the points for each action?</summary><p>Yes, with Pro: each position has its own editable points table. You can also recalculate old matches with the new points.</p></details>
-      </div>
-    </section>
-
-    <section class="download" id="download">
-      <h2><span lang="pt">Descarrega o ScoutScore</span><span lang="en">Get ScoutScore</span></h2>
-      <p lang="pt">Grátis para Android e iPhone/iPad</p><p lang="en">Free for Android and iPhone/iPad</p>
-      <div class="stores">
-        <a href="https://play.google.com/apps/internaltest/4701028716561689987"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC107" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594z"/><path fill="#00C3FF" d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924z"/><path fill="#00E676" d="M13.544 10.989l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973z"/><path fill="#FF3D57" d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg><span><small><span lang="pt">Disponível no</span><span lang="en">Get it on</span></small>Google Play</span></a>
-        <a href="https://apps.apple.com/app/id6820147399"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small><span lang="pt">Descarregar na</span><span lang="en">Download on the</span></small>App Store</span></a>
-      </div>
-    </section>
-
-    <p style="text-align:center;margin-top:32px">
-      <a href="privacy.html"><span lang="pt">Política de privacidade</span><span lang="en">Privacy policy</span></a> ·
-      <a href="mailto:flameirauk@gmail.com"><span lang="pt">Contacto</span><span lang="en">Contact</span></a>
-    </p>
+    </div>
   </main>
-
-  <footer class="foot">© 2026 ScoutScore</footer>
 
   <script>
   (function () {
-    // ---------- Idioma ----------
     var root = document.documentElement;
     function L() { return root.getAttribute('data-lang'); }
+    function t(pt, en) { return L() === 'en' ? en : pt; }
     function setLang(l) {
       root.setAttribute('data-lang', l); root.lang = l;
       try { localStorage.setItem('ss_lang', l); } catch (e) {}
@@ -469,25 +564,23 @@
       renderAll();
     }
     document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.setLang); }); });
-    function t(pt, en) { return L() === 'en' ? en : pt; }
 
-    // ---------- Motor da nota: regra 8 (igual a ScoringService / RatingTracker) ----------
+    // Nota: regra 8 (igual a ScoringService / RatingTracker)
     var BASE = 6.5, FULL = 0.5;
     function curve(x) { return x <= 8 ? Math.max(0, x) : 8 + 2 * Math.tanh((x - 8) / 4); }
     function clamp(x) { return Math.min(10, Math.max(0, x)); }
     function fmt(x) { return (Math.round(x * 10) / 10).toFixed(1); }
     function sgn(x) { var r = Math.round(x * 100) / 100; return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r).toFixed(2); }
 
-    // g = { reg: duração regulamentar, min: minutos jogados, gd: diferença de golos, cs: baliza a zeros, acts: [[key, pts, count]] }
     function rate(g) {
       var scale = 90 / g.reg, limit = Math.max(2, Math.round(4 * g.reg / 90));
       var tr = g.min * scale, c = tr / (tr + 5);
-      var seen = {}, routineRaw = 0, routine = 0, halved = 0, decPos = 0, decNeg = 0, nRoutine = 0;
+      var seen = {}, routineRaw = 0, routine = 0, halved = 0, decPos = 0, decNeg = 0;
       g.acts.forEach(function (a) {
         for (var i = 0; i < a[2]; i++) {
           var p = a[1];
           if (Math.abs(p) < FULL) {
-            nRoutine++; routineRaw += p;
+            routineRaw += p;
             seen[a[0]] = (seen[a[0]] || 0) + 1;
             if (p !== 0 && seen[a[0]] > limit) { halved += p / 2; p /= 2; }
             routine += p;
@@ -499,185 +592,147 @@
       var inner = BASE + c * (scaled + res) + decPos + (g.cs || 0);
       var cur = curve(inner);
       var final = clamp(cur + decNeg);
-      return {
-        rating: final, c: c, scale: scale, limit: limit, nRoutine: nRoutine,
-        lines: [
-          ['start', BASE],
-          ['routine', routineRaw],
-          ['repeats', -halved],
-          ['length', scaled - routine],
-          ['result', res],
-          ['time', c * (scaled + res) - (scaled + res)],
-          ['decPos', decPos],
-          ['cs', g.cs || 0],
-          ['curve', cur - inner],
-          ['decNeg', decNeg],
-          ['clamp', final - (cur + decNeg)]
-        ]
-      };
+      return { rating: final, c: c, scale: scale, limit: limit, lines: [
+        ['start', BASE], ['routine', routineRaw], ['repeats', -halved], ['length', scaled - routine], ['result', res],
+        ['time', c * (scaled + res) - (scaled + res)], ['decPos', decPos], ['cs', g.cs || 0], ['curve', cur - inner],
+        ['decNeg', decNeg], ['clamp', final - (cur + decNeg)] ] };
     }
-
     var LINE = {
-      start: ['Nota inicial', 'Starting rating'],
-      routine: ['Ações de rotina', 'Routine actions'],
-      repeats: ['Repetidas (metade)', 'Repeats (half value)'],
-      length: ['Jogo mais curto (escalão)', 'Shorter match (age group)'],
-      result: ['Resultado', 'Result'],
-      time: ['Tempo jogado', 'Time played'],
-      decPos: ['Decisivas positivas', 'Decisive positives'],
-      cs: ['Baliza a zeros', 'Clean sheet'],
-      curve: ['Abrandamento acima de 8', 'Slow-down above 8'],
-      decNeg: ['Cartões e erros graves', 'Cards and serious errors'],
-      clamp: ['Limite 0–10', '0–10 limit']
+      start: ['Nota inicial', 'Starting rating'], routine: ['Ações de rotina', 'Routine actions'], repeats: ['Repetidas (metade)', 'Repeats (half value)'],
+      length: ['Jogo mais curto (escalão)', 'Shorter match (age group)'], result: ['Resultado', 'Result'], time: ['Tempo jogado', 'Time played'],
+      decPos: ['Decisivas positivas', 'Decisive positives'], cs: ['Baliza a zeros', 'Clean sheet'], curve: ['Abrandamento acima de 8', 'Slow-down above 8'],
+      decNeg: ['Cartões e erros graves', 'Cards and serious errors'], clamp: ['Limite 0–10', '0–10 limit']
     };
-
-    function color(r) {
-      var v = Math.round(r * 10) / 10;
-      return v >= 9 ? '#3D5AFE' : v >= 8 ? '#00A3B4' : v >= 7 ? '#1FAF3A' : v >= 6.5 ? '#D4A900' : v >= 6 ? '#EE7D0E' : '#E0301E';
-    }
+    // cores e veredictos iguais aos da app
+    function color(r) { var v = Math.round(r * 10) / 10; return v >= 9 ? '#3D5AFE' : v >= 8 ? '#00A3B4' : v >= 7 ? '#1FAF3A' : v >= 6.5 ? '#D4A900' : v >= 6 ? '#EE7D0E' : '#E0301E'; }
     function verdict(r) {
       var v = Math.round(r * 10) / 10;
       return v >= 9 ? t('Extraordinário', 'Outstanding') : v >= 8 ? t('Excelente', 'Excellent') : v >= 7 ? t('Muito bom', 'Very good')
         : v >= 6.5 ? t('Bom', 'Good') : v >= 6 ? t('Razoável', 'Average') : v >= 5 ? t('Fraco', 'Poor') : t('Muito fraco', 'Very poor');
     }
-
     function table(r) {
       var h = '<table>';
       r.lines.forEach(function (l) {
         if (l[0] !== 'start' && Math.abs(l[1]) < 0.005) return;
-        h += '<tr><td>' + t(LINE[l[0]][0], LINE[l[0]][1]) + '</td><td class="num">' + (l[0] === 'start' ? l[1].toFixed(2) : sgn(l[1])) + '</td></tr>';
+        h += '<tr><td>' + t(LINE[l[0]][0], LINE[l[0]][1]) + '</td><td class="r">' + (l[0] === 'start' ? l[1].toFixed(2) : sgn(l[1])) + '</td></tr>';
       });
-      return h + '<tr class="total"><td>' + t('Nota final', 'Final rating') + '</td><td class="num">' + fmt(r.rating) + '</td></tr></table>';
+      return h + '<tr class="tot"><td>' + t('Nota final', 'Final rating') + '</td><td class="r">' + fmt(r.rating) + '</td></tr></table>';
     }
 
-    // ---------- Ações ----------
     var A = {
-      golo: ['⚽', 'Golo', 'Goal', 1.5, 'R'], assistencia: ['🅰️', 'Assistência', 'Assist', 1.0, 'P'],
-      passe_ok: ['✅', 'Passe certo', 'Good pass', 0.05, 'P'], passe_falhado: ['❌', 'Passe falhado', 'Missed pass', -0.10, 'P'],
-      passe_progressivo: ['⏩', 'Passe progressivo', 'Progressive pass', 0.20, 'P'], passe_chave: ['🔑', 'Passe para remate', 'Key pass', 0.30, 'P'],
-      cruzamento_ok: ['↪️', 'Cruzamento certo', 'Good cross', 0.20, 'P'],
-      remate_enquadrado: ['🥅', 'Remate enquadrado', 'Shot on target', 0.20, 'R'], remate_fora: ['💨', 'Remate para fora', 'Shot off target', -0.05, 'R'],
-      ocasiao_falhada: ['😖', 'Ocasião flagrante falhada', 'Big chance missed', -0.50, 'R'],
-      drible_ok: ['🌀', 'Drible ganho', 'Dribble won', 0.20, 'D'], drible_falhado: ['🚫', 'Drible falhado', 'Dribble lost', -0.10, 'D'],
-      perda_bola: ['📉', 'Perda de bola', 'Lost ball', -0.15, 'D'], perda_perigosa: ['⚠️', 'Perda perigosa', 'Dangerous loss', -0.40, 'D'],
-      penalti_ganho: ['🎁', 'Penálti ganho', 'Penalty won', 0.50, 'D'],
-      desarme: ['🦵', 'Desarme', 'Tackle', 0.20, 'X'], intercecao: ['✋', 'Interceção', 'Interception', 0.20, 'X'],
-      corte: ['🧱', 'Corte', 'Clearance', 0.15, 'X'], recuperacao: ['🔄', 'Recuperação', 'Recovery', 0.15, 'X'],
-      duelo_ganho: ['💪', 'Duelo ganho', 'Duel won', 0.10, 'X'], duelo_perdido: ['🫥', 'Duelo perdido', 'Duel lost', -0.10, 'X'],
-      batido: ['🏃', 'Batido', 'Dribbled past', -0.20, 'X'],
-      defesa: ['🧤', 'Defesa', 'Save', 0.30, 'G'], grande_defesa: ['🦸', 'Grande defesa', 'Big save', 0.60, 'G'],
-      golo_sofrido: ['😞', 'Golo sofrido', 'Goal conceded', -0.30, 'G'], reposicao_ok: ['👍', 'Reposição certa', 'Good distribution', 0.05, 'G'],
-      penalti_defendido: ['🏆', 'Penálti defendido', 'Penalty saved', 1.50, 'G'],
-      falta_cometida: ['🛑', 'Falta cometida', 'Foul', -0.10, 'K'], amarelo: ['🟨', 'Amarelo', 'Yellow card', -0.50, 'K'],
-      vermelho: ['🟥', 'Vermelho', 'Red card', -2.00, 'K'], penalti_cometido: ['🙈', 'Penálti cometido', 'Penalty conceded', -0.80, 'K'],
-      erro_golo: ['💥', 'Erro que dá golo', 'Error leading to goal', -1.00, 'K']
+      golo: ['Golo', 'Goal', 1.5, 'R'], assistencia: ['Assistência', 'Assist', 1.0, 'P'],
+      passe_ok: ['Passe certo', 'Good pass', 0.05, 'P'], passe_falhado: ['Passe falhado', 'Missed pass', -0.10, 'P'],
+      passe_progressivo: ['Passe progressivo', 'Progressive pass', 0.20, 'P'], passe_chave: ['Passe para remate', 'Key pass', 0.30, 'P'],
+      cruzamento_ok: ['Cruzamento certo', 'Good cross', 0.20, 'P'],
+      remate_enquadrado: ['Remate enquadrado', 'Shot on target', 0.20, 'R'], remate_fora: ['Remate para fora', 'Shot off target', -0.05, 'R'],
+      ocasiao_falhada: ['Ocasião flagrante falhada', 'Big chance missed', -0.50, 'R'],
+      drible_ok: ['Drible ganho', 'Dribble won', 0.20, 'D'], drible_falhado: ['Drible falhado', 'Dribble lost', -0.10, 'D'],
+      perda_bola: ['Perda de bola', 'Lost ball', -0.15, 'D'], perda_perigosa: ['Perda perigosa', 'Dangerous loss', -0.40, 'D'],
+      penalti_ganho: ['Penálti ganho', 'Penalty won', 0.50, 'D'],
+      desarme: ['Desarme', 'Tackle', 0.20, 'X'], intercecao: ['Interceção', 'Interception', 0.20, 'X'],
+      corte: ['Corte', 'Clearance', 0.15, 'X'], recuperacao: ['Recuperação', 'Recovery', 0.15, 'X'],
+      duelo_ganho: ['Duelo ganho', 'Duel won', 0.10, 'X'], duelo_perdido: ['Duelo perdido', 'Duel lost', -0.10, 'X'],
+      batido: ['Batido', 'Dribbled past', -0.20, 'X'],
+      defesa: ['Defesa', 'Save', 0.30, 'G'], grande_defesa: ['Grande defesa', 'Big save', 0.60, 'G'],
+      golo_sofrido: ['Golo sofrido', 'Goal conceded', -0.30, 'G'], reposicao_ok: ['Reposição certa', 'Good distribution', 0.05, 'G'],
+      penalti_defendido: ['Penálti defendido', 'Penalty saved', 1.50, 'G'],
+      falta_cometida: ['Falta cometida', 'Foul', -0.10, 'K'], amarelo: ['Amarelo', 'Yellow card', -0.50, 'K'],
+      vermelho: ['Vermelho', 'Red card', -2.00, 'K'], penalti_cometido: ['Penálti cometido', 'Penalty conceded', -0.80, 'K'],
+      erro_golo: ['Erro que dá golo', 'Error leading to goal', -1.00, 'K']
     };
     var CAT = { P: ['Passe', 'Passing'], R: ['Remate', 'Shooting'], D: ['Drible', 'Dribbling'], X: ['Defesa', 'Defending'], G: ['Guarda-redes', 'Goalkeeping'], K: ['Disciplina', 'Discipline'] };
-    function an(k) { return A[k][0] + ' ' + t(A[k][1], A[k][2]); }
-
-    var AGES = [[90, 'Sénior (2×45)', 'Senior (2×45)'], [80, 'Sub-17/19 (2×40)', 'U17/U19 (2×40)'], [70, 'Sub-15 (2×35)', 'U15 (2×35)'],
-      [60, 'Sub-13 (2×30)', 'U13 (2×30)'], [50, 'Sub-11 (2×25)', 'U11 (2×25)']];
+    function an(k) { return t(A[k][0], A[k][1]); }
+    var AGES = [[90, 'Sénior (2×45)', 'Senior (2×45)'], [80, 'Sub-17 (2×40)', 'U17 (2×40)'], [70, 'Sub-15 (2×35)', 'U15 (2×35)'], [60, 'Sub-13 (2×30)', 'U13 (2×30)'], [50, 'Sub-11 (2×25)', 'U11 (2×25)']];
     var POS = [['field', 'Jogador de campo', 'Outfield player', 0], ['def', 'Central / lateral', 'Centre-back / full-back', 0.10], ['gk', 'Guarda-redes', 'Goalkeeper', 0.20]];
 
-    // ---------- Exemplos ----------
     var EX = [
-      { t: ['Golo e amarelo', 'Goal and a yellow'], ctx: ['Avançado · sénior · 90\' · vitória 1–0', 'Striker · senior · 90\' · won 1–0'],
+      { t: ['Golo e amarelo', 'Goal and a yellow'], ctx: ['Avançado · sénior · 90\' · 1–0', 'Striker · senior · 90\' · 1–0'],
         g: { reg: 90, min: 90, gd: 1, acts: [['golo', 1.5, 1], ['amarelo', -0.5, 1]] },
-        why: ['O golo conta logo por inteiro (6.5 → 8.0). O amarelo desconta depois da curva, por inteiro: −0.50.', 'The goal counts in full straight away (6.5 → 8.0). The yellow is subtracted after the curve, in full: −0.50.'] },
-      { t: ['Médio organizador', 'Playmaking midfielder'], ctx: ['Médio · sénior · 90\' · empate 1–1', 'Midfielder · senior · 90\' · drew 1–1'],
+        why: ['O golo conta logo por inteiro (6.5 → 8.0). O amarelo desconta depois da curva: −0.50.', 'The goal counts in full straight away (6.5 → 8.0). The yellow comes off after the curve: −0.50.'] },
+      { t: ['Médio organizador', 'Playmaking midfielder'], ctx: ['Médio · sénior · 90\' · 1–1', 'Midfielder · senior · 90\' · 1–1'],
         g: { reg: 90, min: 90, gd: 0, acts: [['passe_ok', 0.05, 20], ['passe_falhado', -0.10, 4], ['passe_chave', 0.30, 2]] },
-        why: ['20 passes certos: os 4 primeiros valem 0.05, os outros 16 metade (0.025). A rotina conta 95 % ao fim de 90\'.', '20 good passes: the first 4 are worth 0.05, the other 16 half (0.025). Routine counts 95% after 90\'.'] },
-      { t: ['Suplente 15 minutos', '15-minute substitute'], ctx: ['Extremo · sénior · entrou aos 75\' · vitória 2–1', 'Winger · senior · on at 75\' · won 2–1'],
+        why: ['Dos 20 passes certos, os 4 primeiros valem 0.05 e os outros 16 metade. Ao fim de 90\' a rotina conta 95 %.', 'Of the 20 good passes, the first 4 are worth 0.05 and the other 16 half. After 90\' routine counts 95%.'] },
+      { t: ['Suplente, 15 minutos', 'Substitute, 15 minutes'], ctx: ['Extremo · sénior · entrou aos 75\' · 2–1', 'Winger · senior · on at 75\' · 2–1'],
         g: { reg: 90, min: 15, gd: 1, acts: [['drible_ok', 0.25, 2], ['cruzamento_ok', 0.25, 1], ['perda_bola', -0.10, 1]] },
-        why: ['Pouco tempo em campo: a rotina conta 75 % (c = 15/20). Bons minutos, mas não valem um jogo inteiro.', 'Little time on the pitch: routine counts 75% (c = 15/20). Good minutes, but not worth a full match.'] },
-      { t: ['Sub-11 (jogo de 50\')', 'U11 (50\' match)'], ctx: ['Médio · Sub-11 2×25 · 50\' · empate 1–1', 'Midfielder · U11 2×25 · 50\' · drew 1–1'],
+        why: ['Com 15 minutos a rotina conta 75 %. Bons minutos, mas não valem um jogo inteiro.', 'With 15 minutes routine counts 75%. Good minutes, but not worth a full match.'] },
+      { t: ['Sub-11, jogo de 50\'', 'U11, 50\' match'], ctx: ['Médio · Sub-11 2×25 · 50\' · 1–1', 'Midfielder · U11 2×25 · 50\' · 1–1'],
         g: { reg: 50, min: 50, gd: 0, acts: [['passe_ok', 0.05, 10], ['passe_falhado', -0.10, 2], ['passe_chave', 0.30, 1]] },
-        why: ['Num jogo de 50\' a rotina vale × 1.8 e só 2 ações iguais contam por inteiro: o mesmo rendimento por minuto dá a mesma nota que num jogo sénior.', 'In a 50\' match routine is worth × 1.8 and only 2 identical actions count in full: the same output per minute gives the same rating as a senior match.'] },
-      { t: ['Guarda-redes, baliza a zeros', 'Goalkeeper, clean sheet'], ctx: ['Guarda-redes · sénior · 90\' · empate 0–0', 'Goalkeeper · senior · 90\' · drew 0–0'],
+        why: ['Em 50\' a rotina vale × 1.8 e só 2 ações iguais contam por inteiro. O mesmo rendimento por minuto dá a mesma nota que num jogo sénior.', 'In 50\' routine is worth × 1.8 and only 2 identical actions count in full. The same output per minute gives the same rating as a senior match.'] },
+      { t: ['Guarda-redes sem sofrer', 'Goalkeeper, clean sheet'], ctx: ['Guarda-redes · sénior · 90\' · 0–0', 'Goalkeeper · senior · 90\' · 0–0'],
         g: { reg: 90, min: 90, gd: 0, cs: 0.20, acts: [['defesa', 0.30, 3], ['grande_defesa', 0.60, 1], ['reposicao_ok', 0.05, 4]] },
-        why: ['A grande defesa é decisiva (+0.60). Sem golos sofridos o guarda-redes ganha +0.20. Acima de 8 a curva abranda.', 'The big save is decisive (+0.60). With no goals conceded the keeper earns +0.20. Above 8 the curve slows down.'] },
-      { t: ['Jogo de sonho… com um amarelo', 'Dream match… with a yellow'], ctx: ['Médio ofensivo · sénior · 90\' · vitória 4–0', 'Attacking mid · senior · 90\' · won 4–0'],
+        why: ['A grande defesa é decisiva (+0.60) e a baliza a zeros dá +0.20. Acima de 8 a curva abranda.', 'The big save is decisive (+0.60) and the clean sheet adds +0.20. Above 8 the curve slows things down.'] },
+      { t: ['Jogo quase perfeito', 'A near-perfect match'], ctx: ['Médio ofensivo · sénior · 90\' · 4–0', 'Attacking mid · senior · 90\' · 4–0'],
         g: { reg: 90, min: 90, gd: 4, acts: [['golo', 1.3, 2], ['assistencia', 1.0, 2], ['passe_chave', 0.35, 3], ['drible_ok', 0.25, 4], ['recuperacao', 0.15, 3], ['amarelo', -0.5, 1]] },
-        why: ['A soma passaria de 13, mas a curva segura a nota perto do 10. O amarelo desconta depois: −0.50 por inteiro. (Golos a 1.30 e passe a 0.35: pontos personalizados.)', 'The sum would exceed 13, but the curve keeps the rating near 10. The yellow is subtracted afterwards: −0.50 in full. (Goals at 1.30 and key pass at 0.35: custom points.)'] },
-      { t: ['Jogo difícil de um central', 'A centre-back\'s tough day'], ctx: ['Central · sénior · 90\' · derrota 0–2', 'Centre-back · senior · 90\' · lost 0–2'],
+        why: ['A soma passaria de 13, mas a curva segura a nota abaixo de 10. O amarelo tira 0.50 por inteiro. (Golo a 1.30 e passe a 0.35 são pontos personalizados.)', 'The sum would pass 13, but the curve keeps it under 10. The yellow costs 0.50 in full. (Goal at 1.30 and key pass at 0.35 are custom points.)'] },
+      { t: ['Mau dia de um central', 'A centre-back\'s bad day'], ctx: ['Central · sénior · 90\' · 0–2', 'Centre-back · senior · 90\' · 0–2'],
         g: { reg: 90, min: 90, gd: -2, acts: [['corte', 0.15, 3], ['duelo_ganho', 0.10, 2], ['duelo_perdido', -0.10, 4], ['batido', -0.20, 2], ['erro_golo', -1.0, 1]] },
-        why: ['Os erros de rotina entram na curva com o resto; o erro que dá golo é grave e desconta por inteiro (−1.00). A derrota por 2 tira 0.10 × 95 %.', 'Routine errors go into the curve with everything else; the error leading to a goal is serious and costs in full (−1.00). Losing by 2 costs 0.10 × 95%.'] },
+        why: ['Os pequenos erros entram na curva com o resto; o erro que dá golo é grave e tira 1.00 por inteiro.', 'Small errors go into the curve with everything else; the error leading to a goal is serious and costs 1.00 in full.'] },
       { t: ['Um drible aos 10 minutos', 'One dribble at minute 10'], ctx: ['Extremo · sénior · 10\' jogados', 'Winger · senior · 10\' played'],
         g: { reg: 90, min: 10, gd: 0, acts: [['drible_ok', 0.20, 1]] },
-        why: ['Ao minuto 10 a rotina conta 10/15 = 67 %: o drible de +0.20 dá +0.13 à nota. O botão mostra exatamente «→ +0.13».', 'At minute 10 routine counts 10/15 = 67%: the +0.20 dribble adds +0.13. The button shows exactly "→ +0.13".'] }
+        why: ['Aos 10\' a rotina conta 10/15 = 67 %, por isso o drible de +0.20 dá +0.13. É o que o botão mostra: «→ +0.13».', 'At 10\' routine counts 10/15 = 67%, so the +0.20 dribble adds +0.13. That\'s what the button shows: "→ +0.13".'] }
     ];
 
     function renderExamples() {
       document.getElementById('examples').innerHTML = EX.map(function (e) {
         var r = rate(e.g);
-        var items = e.g.acts.map(function (a) { return '<li>' + a[2] + ' × ' + an(a[0]) + ' <span class="note">(' + sgn(a[1]) + ')</span></li>'; }).join('');
+        var acts = e.g.acts.map(function (a) { return a[2] + '× ' + an(a[0]) + ' (' + sgn(a[1]) + ')'; }).join(' · ');
         return '<article class="ex"><header><div><h3>' + t(e.t[0], e.t[1]) + '</h3><p class="ctx">' + t(e.ctx[0], e.ctx[1]) + '</p></div>' +
-          '<div class="badge" style="background:' + color(r.rating) + '">' + fmt(r.rating) + '</div></header>' +
-          '<ul>' + items + '</ul>' + table(r) + '<p class="why">💡 ' + t(e.why[0], e.why[1]) + '</p></article>';
+          '<div class="score" style="background:' + color(r.rating) + '">' + fmt(r.rating) + '</div></header>' +
+          '<p class="acts">' + acts + '</p>' + table(r) + '<p class="why">' + t(e.why[0], e.why[1]) + '</p></article>';
       }).join('');
     }
-
     function renderScale() {
-      var s = [['0–5.9', 5.5, 'Fraco', 'Poor'], ['6.0–6.4', 6.2, 'Razoável', 'Average'], ['6.5–6.9', 6.7, 'Bom', 'Good'],
-        ['7.0–7.9', 7.5, 'Muito bom', 'Very good'], ['8.0–8.9', 8.5, 'Excelente', 'Excellent'], ['9.0–10', 9.5, 'Extraordinário', 'Outstanding']];
+      var s = [['0–4.9', 4.5, 'Muito fraco', 'Very poor'], ['5.0', 5.5, 'Fraco', 'Poor'], ['6.0', 6.2, 'Razoável', 'Average'], ['6.5', 6.7, 'Bom', 'Good'],
+        ['7.0', 7.5, 'Muito bom', 'Very good'], ['8.0', 8.5, 'Excelente', 'Excellent'], ['9.0', 9.5, 'Extraordinário', 'Outstanding']];
       document.getElementById('scale').innerHTML = s.map(function (x) {
-        return '<div style="background:' + color(x[1]) + '">' + x[0] + '<br><span style="font-weight:400">' + t(x[2], x[3]) + '</span></div>';
+        return '<div style="background:' + color(x[1]) + '"><span>' + x[0] + '</span>' + t(x[2], x[3]) + '</div>';
       }).join('');
     }
-
     function renderWeights() {
       var rows = ['golo', 'assistencia', 'passe_chave', 'passe_ok', 'passe_falhado', 'drible_ok', 'perda_bola', 'perda_perigosa', 'desarme', 'duelo_perdido',
         'defesa', 'grande_defesa', 'penalti_defendido', 'falta_cometida', 'amarelo', 'vermelho', 'erro_golo'];
-      document.getElementById('weights').innerHTML = '<table><tr><th>' + t('Ação', 'Action') + '</th><th>' + t('Categoria', 'Category') + '</th><th class="num">' + t('Pontos', 'Points') +
-        '</th><th>' + t('Tipo', 'Type') + '</th></tr>' + rows.map(function (k) {
-          var p = A[k][3];
-          return '<tr><td>' + an(k) + '</td><td>' + t(CAT[A[k][4]][0], CAT[A[k][4]][1]) + '</td><td class="num">' + sgn(p) + '</td><td>' +
-            (Math.abs(p) >= FULL ? '⚡ ' + t('Decisiva', 'Decisive') : t('Rotina', 'Routine')) + '</td></tr>';
+      document.getElementById('weights').innerHTML = '<table><tr><th>' + t('Ação', 'Action') + '</th><th>' + t('Tipo', 'Type') + '</th><th class="r">' + t('Pontos', 'Points') + '</th></tr>' +
+        rows.map(function (k) {
+          var p = A[k][2];
+          return '<tr><td>' + an(k) + '</td><td class="muted">' + (Math.abs(p) >= FULL ? t('decisiva', 'decisive') : t('rotina', 'routine')) + '</td><td class="r">' + sgn(p) + '</td></tr>';
         }).join('') + '</table>';
     }
 
-    // ---------- Calculadora ----------
     var counts = {};
     var PRESETS = [
       { n: ['Avançado com golo', 'Striker who scored'], age: 90, min: 90, gf: 1, ga: 0, pos: 'field', a: { golo: 1, remate_enquadrado: 2, remate_fora: 2, passe_ok: 8, perda_bola: 3, duelo_ganho: 2 } },
       { n: ['Central sólido', 'Solid centre-back'], age: 90, min: 90, gf: 1, ga: 0, pos: 'def', a: { corte: 5, intercecao: 3, desarme: 2, duelo_ganho: 4, passe_ok: 15, passe_falhado: 2, falta_cometida: 1 } },
       { n: ['Médio Sub-13', 'U13 midfielder'], age: 60, min: 60, gf: 2, ga: 1, pos: 'field', a: { passe_ok: 12, passe_progressivo: 2, passe_falhado: 3, recuperacao: 3, drible_ok: 1, perda_bola: 2 } },
-      { n: ['Guarda-redes herói', 'Hero goalkeeper'], age: 90, min: 90, gf: 0, ga: 0, pos: 'gk', a: { defesa: 5, grande_defesa: 2, penalti_defendido: 1, reposicao_ok: 6 } }
+      { n: ['Guarda-redes em grande', 'Keeper on top form'], age: 90, min: 90, gf: 0, ga: 0, pos: 'gk', a: { defesa: 5, grande_defesa: 2, penalti_defendido: 1, reposicao_ok: 6 } }
     ];
     var $ = function (id) { return document.getElementById(id); };
-
+    var st = { age: '90', min: '90', gf: '0', ga: '0', pos: 'field' };
     function buildCalc() {
       $('c-age').innerHTML = AGES.map(function (a) { return '<option value="' + a[0] + '">' + t(a[1], a[2]) + '</option>'; }).join('');
       $('c-pos').innerHTML = POS.map(function (p) { return '<option value="' + p[0] + '">' + t(p[1], p[2]) + '</option>'; }).join('');
-      $('presets').innerHTML = '<span class="note" style="align-self:center">' + t('Exemplos:', 'Presets:') + '</span>' + PRESETS.map(function (p, i) {
-        return '<button class="btn" type="button" data-preset="' + i + '">' + t(p.n[0], p.n[1]) + '</button>';
+      $('presets').innerHTML = '<span class="muted">' + t('Carregar:', 'Load:') + '</span>' + PRESETS.map(function (p, i) {
+        return '<button type="button" data-preset="' + i + '">' + t(p.n[0], p.n[1]) + '</button>';
       }).join('');
       var html = '', last = '';
-      Object.keys(A).sort(function (x, y) { return 'PRDXGK'.indexOf(A[x][4]) - 'PRDXGK'.indexOf(A[y][4]); }).forEach(function (k) {
-        if (A[k][4] !== last) { last = A[k][4]; html += '<div class="cat">' + t(CAT[last][0], CAT[last][1]) + '</div>'; }
-        html += '<div class="act" data-k="' + k + '"><span class="nm">' + an(k) + '<br><span class="pt' + (A[k][3] < 0 ? ' neg' : '') + '">' + sgn(A[k][3]) +
-          ' <span class="proj"></span></span></span><button type="button" data-d="-1" aria-label="−">−</button><span class="cnt">0</span><button type="button" data-d="1" aria-label="+">+</button></div>';
+      Object.keys(A).sort(function (x, y) { return 'PRDXGK'.indexOf(A[x][3]) - 'PRDXGK'.indexOf(A[y][3]); }).forEach(function (k) {
+        if (A[k][3] !== last) { last = A[k][3]; html += '<div class="cat">' + t(CAT[last][0], CAT[last][1]) + '</div>'; }
+        html += '<div class="act" data-k="' + k + '"><span class="nm">' + an(k) + '<br><span class="p">' + sgn(A[k][2]) + ' <span class="proj"></span></span></span>' +
+          '<button type="button" data-d="-1" aria-label="−">−</button><span class="c">0</span><button type="button" data-d="1" aria-label="+">+</button></div>';
       });
       $('acts').innerHTML = html;
     }
-    var calcState = { age: '90', min: '90', gf: '0', ga: '0', pos: 'field' };
-    function readCalc() {
-      ['age', 'min', 'gf', 'ga', 'pos'].forEach(function (k) { calcState[k] = $('c-' + k).value; });
-    }
-    function writeCalc() {
-      ['age', 'min', 'gf', 'ga', 'pos'].forEach(function (k) { $('c-' + k).value = calcState[k]; });
-    }
-    function game(extraKey) {
-      var reg = +calcState.age, min = Math.max(0, Math.min(reg + 30, +calcState.min || 0));
-      var gf = +calcState.gf || 0, ga = +calcState.ga || 0;
-      var acts = Object.keys(counts).filter(function (k) { return counts[k] > 0; }).map(function (k) { return [k, A[k][3], counts[k]]; });
-      if (extraKey) {
-        var found = acts.filter(function (a) { return a[0] === extraKey; })[0];
-        if (found) found[2]++; else acts.push([extraKey, A[extraKey][3], 1]);
-        if (extraKey === 'golo') gf++;
-        if (extraKey === 'golo_sofrido') ga++;
+    function readCalc() { ['age', 'min', 'gf', 'ga', 'pos'].forEach(function (k) { st[k] = $('c-' + k).value; }); }
+    function writeCalc() { ['age', 'min', 'gf', 'ga', 'pos'].forEach(function (k) { $('c-' + k).value = st[k]; }); }
+    function game(extra) {
+      var reg = +st.age, min = Math.max(0, Math.min(reg + 30, +st.min || 0)), gf = +st.gf || 0, ga = +st.ga || 0;
+      var acts = Object.keys(counts).filter(function (k) { return counts[k] > 0; }).map(function (k) { return [k, A[k][2], counts[k]]; });
+      if (extra) {
+        var f = acts.filter(function (a) { return a[0] === extra; })[0];
+        if (f) f[2]++; else acts.push([extra, A[extra][2], 1]);
+        if (extra === 'golo') gf++;
+        if (extra === 'golo_sofrido') ga++;
       }
-      var pos = POS.filter(function (p) { return p[0] === calcState.pos; })[0];
+      var pos = POS.filter(function (p) { return p[0] === st.pos; })[0];
       return { reg: reg, min: min, gd: gf - ga, cs: ga === 0 ? pos[3] : 0, acts: acts };
     }
     function updateCalc() {
@@ -685,15 +740,14 @@
       $('r-badge').textContent = fmt(r.rating);
       $('r-badge').style.background = color(r.rating);
       $('r-verdict').textContent = verdict(r.rating);
-      $('r-sub').textContent = t('Rotina conta ', 'Routine counts ') + Math.round(r.c * 100) + ' %' + (r.scale !== 1 ? ' · × ' + (Math.round(r.scale * 100) / 100) : '') +
-        ' · ' + t('metade a partir da ', 'half from the ') + (r.limit + 1) + t('.ª repetição', 'th repeat');
+      $('r-sub').textContent = t('Rotina a ', 'Routine at ') + Math.round(r.c * 100) + ' %' + (r.scale !== 1 ? ' · × ' + (Math.round(r.scale * 100) / 100) : '') +
+        ' · ' + t('metade a partir da ' + (r.limit + 1) + '.ª repetição', 'half from repeat ' + (r.limit + 1));
       $('r-table').innerHTML = table(r);
       document.querySelectorAll('.act').forEach(function (el) {
-        var k = el.dataset.k;
-        el.querySelector('.cnt').textContent = counts[k] || 0;
-        el.classList.toggle('has', (counts[k] || 0) > 0);
-        var d = rate(game(k)).rating - r.rating;
-        el.querySelector('.proj').textContent = '→ ' + sgn(d);
+        var k = el.dataset.k, n = counts[k] || 0;
+        el.querySelector('.c').textContent = n;
+        el.classList.toggle('on', n > 0);
+        el.querySelector('.proj').textContent = '→ ' + sgn(rate(game(k)).rating - r.rating);
       });
     }
     $('acts').addEventListener('click', function (e) {
@@ -703,26 +757,19 @@
       updateCalc();
     });
     ['c-age', 'c-min', 'c-gf', 'c-ga', 'c-pos'].forEach(function (id) {
-      $(id).addEventListener('input', function () {
-        if (id === 'c-age') $('c-min').value = $('c-age').value;
-        readCalc(); updateCalc();
-      });
+      $(id).addEventListener('input', function () { if (id === 'c-age') $('c-min').value = $('c-age').value; readCalc(); updateCalc(); });
     });
     $('c-reset').addEventListener('click', function () { counts = {}; updateCalc(); });
     $('presets').addEventListener('click', function (e) {
       var b = e.target.closest('[data-preset]'); if (!b) return;
       var p = PRESETS[+b.dataset.preset];
       counts = JSON.parse(JSON.stringify(p.a));
-      calcState = { age: String(p.age), min: String(p.min), gf: String(p.gf), ga: String(p.ga), pos: p.pos };
+      st = { age: String(p.age), min: String(p.min), gf: String(p.gf), ga: String(p.ga), pos: p.pos };
       writeCalc(); updateCalc();
     });
 
-    function renderAll() {
-      renderScale(); renderWeights(); renderExamples();
-      buildCalc(); writeCalc(); updateCalc();
-    }
+    function renderAll() { renderScale(); renderWeights(); renderExamples(); buildCalc(); writeCalc(); updateCalc(); }
     setLang(L());
-    window.__rate = rate; // para verificação
   })();
   </script>
 </body>
